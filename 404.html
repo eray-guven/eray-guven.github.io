@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>404 · Sayfa bulunamadı · Eray Güven</title>
+  <!-- yollar "/" ile başlar: 404 sayfası her adres derinliğinde gösterilebilir (kullaniciadi.github.io ya da kendi alan adın) -->
+  <link rel="icon" type="image/png" href="/favicon-64.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Barlow+Condensed:wght@600;800&display=swap">
+  <style>
+    :root { --bg: #ede6e1; --text: #2b2623; --key: #f0535a; --peach: #f3a482; }
+    html[data-theme="dark"] { --bg: #1b1715; --text: #ede6e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+      background: var(--bg); color: var(--text); font-family: "Barlow Condensed", system-ui, sans-serif; text-align: center; }
+    h1 { margin: 0; font: 900 clamp(84px, 26vw, 200px)/1 Orbitron, sans-serif; color: var(--key); }
+    p { margin: 12px 0 28px; font-size: clamp(18px, 4.5vw, 24px); font-weight: 600; }
+    a { display: inline-block; padding: 14px 30px; color: #fff; text-decoration: none; font-size: 17px; font-weight: 800; letter-spacing: .08em;
+      background: linear-gradient(135deg, var(--peach), var(--key)); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+    a:focus-visible { filter: brightness(1.15); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>404</h1>
+    <p id="msg">Bu sahne render edilmemiş. Aradığın sayfa yok.</p>
+    <a id="home" href="/">ANA SAYFAYA DÖN</a>
+  </main>
+  <script>
+    try {
+      if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
+      if (localStorage.getItem("lang") === "en") {
+        document.documentElement.lang = "en";
+        document.getElementById("msg").textContent = "This scene was never rendered. The page you're looking for doesn't exist.";
+        document.getElementById("home").textContent = "BACK TO HOME";
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>

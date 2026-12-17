@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eray Güven · 3D Sanatçı &amp; Oyun Tasarımcısı</title>
+  <meta name="description" content="Eray Güven — İstanbul Topkapı Üniversitesi Animasyon mezunu ve Dijital Oyun Tasarımı öğrencisi. Blender, Unity, Unreal Engine 5.8 ve oynanabilir oyun portfolyosu.">
+  <!-- paylaşım önizlemesi (Discord, LinkedIn, X). adres değişirse og:image satırını güncelle -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Eray Güven · 3D Sanatçı &amp; Oyun Tasarımcısı">
+  <meta property="og:description" content="3D modeller, animasyon ve oynanabilir oyunlar. Portfolyomu incele.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://eray-guven.github.io/og.png">
+  <meta name="theme-color" content="#ede6e1">
+  <!-- Karanlık tema tercihi sayfa çizilmeden uygulanır (açılışta beyaz parlama olmasın) -->
+  <script>try { if (localStorage.getItem("theme") === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').content = "#1b1715"; } } catch (e) {}</script>
+  <link rel="icon" type="image/png" href="favicon-64.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261217g">
+</head>
+<body>
+  <a class="skip" href="#work">Oyunlara ve işlere geç</a>
+
+  <!-- ░░ AÇILIŞ PERDESİ (LOADER) ░░ -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <!-- logo (ahtapot kolu + kalem) su halkalarının içinden yükselir -->
+      <!-- rozet: açık renk daire içinde logo; etrafında gradyan halka, dönen ince yay ve dolan yükleme çizgisi -->
+      <div class="loader__badge" id="loaderBar">
+        <svg class="loader__rings" viewBox="0 0 340 340" aria-hidden="true">
+          <defs>
+            <linearGradient id="ldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f3a482"/><stop offset="1" stop-color="#f0535a"/>
+            </linearGradient>
+          </defs>
+          <circle class="lr-seg" cx="170" cy="170" r="163" pathLength="100"/>
+          <circle class="lr-track" cx="170" cy="170" r="144"/>
+          <circle class="lr-prog" cx="170" cy="170" r="144" pathLength="100"/>
+          <g class="lr-head"><circle cx="170" cy="26" r="5.5"/></g>
+        </svg>
+        <div class="loader__disc">
+          <div class="loader__logo">
+            <!-- kol, su havuzunun içinden ucu önce çıkarak yükselir -->
+            <span class="loader__arm"><img src="intro-kol.png?v=4" alt="" width="99" height="180"></span>
+            <span class="loader__pool" aria-hidden="true"></span>
+            <span class="loader__ripples"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ ÜST MENÜ BARI ░░ -->
+  <header class="top" id="top">
+    <a class="brand" href="#hero" aria-label="Eray Güven, başa dön">
+      <span class="brand__logo" aria-hidden="true"><img src="logo-mark.png" alt="" width="20" height="40"></span>
+      <span class="brand__name">Eray Güven</span><span class="brand__ext">// PORTFOLYO</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Bölümler">
+      <a href="#about">Hakkımda</a>
+      <a href="#work">Projeler</a>
+      <a href="#play-stage">Oyunlar</a>
+      <a href="#dopesheet">Geçmiş</a>
+      <a href="#skills">Araçlar</a>
+      <a href="#store">Mağaza</a>
+      <a href="#contact">İletişim</a>
+    </nav>
+    <div class="top-tools">
+    <button class="chip is-on" id="fxToggle" type="button" aria-pressed="true" title="İmleç izini aç/kapat">FX: AÇIK</button>
+    <button class="chip snd-btn" id="soundToggle" type="button" aria-pressed="false" title="Sesleri aç/kapat"><span class="snd-btn__ico" aria-hidden="true"></span><span class="snd-btn__txt">SES: KAPALI</span></button>
+    <button class="chip spider-btn" id="spiderToggle" type="button" title="Scrappy'yi çağır / kov"><span class="spider-btn__ico" aria-hidden="true"></span><span class="spider-btn__txt">ÇAĞIR</span></button>
+    <button class="chip lang-btn" id="langToggle" type="button" aria-label="Switch to English" title="English"><span data-l="tr">TR</span><span data-l="en">EN</span></button>
+    <button class="chip theme-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Karanlık temaya geç" title="Açık / karanlık tema"><span class="theme-btn__ico" aria-hidden="true"></span></button>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+  </header>
+
+  <main>
+    <!-- ░░ SH000 HERO ░░ -->
+    <section class="hero" id="hero" data-key="Giriş" data-shot="SH000">
+      <div class="hero__band" aria-hidden="true"></div>
+      <div class="hero__marks" aria-hidden="true">
+        <span class="mk mk--bar"><i></i><i></i></span>
+        <span class="mk mk--chip"><i></i><i></i><i></i></span>
+        <span class="mk mk--chip mk--chip-l"><i></i><i></i><i></i></span>
+        <span class="mk mk--vert"><i></i><i></i><i></i><i></i></span>
+      </div>
+
+      <div class="viewport-hud" aria-hidden="true">
+        <span class="hud-corner hud-corner--tl"></span><span class="hud-corner hud-corner--tr"></span>
+        <span class="hud-corner hud-corner--bl"></span><span class="hud-corner hud-corner--br"></span>
+        <div class="hud hud--tl">
+          <div><b>User Perspective</b></div>
+          <div><span id="hudFrame">◆ GÖREV 00</span> | <span class="hud__obj" id="hudObj">Giriş</span></div>
+        </div>
+        <div class="hud hud--readout">
+          <div><b class="hud__blender">BLENDER 3D</b> · <b>READY</b></div>
+          <div>RENDER: CYCLES / EEVEE</div>
+          <div>MODEL · RIG · ANİMASYON</div>
+          <div class="hud__dim">EXPORT → UNITY / UE 5.8</div>
+        </div>
+      </div>
+
+      <div class="hero__grid wrap">
+        <div class="hero__content">
+          <div class="hero__badge reveal">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-durum></span>
+          </div>
+
+          <h1 class="hero__title" aria-label="Eray Güven">
+            <span class="line" data-spring>Eray</span>
+            <span class="line line--outline" data-spring>Güven</span>
+          </h1>
+
+          <p class="hero__role reveal">
+            Dijital Oyun Tasarımı &amp; 3D Sanat <span>2026</span>
+          </p>
+
+
+          <p class="hero__lede reveal">
+            Blender'da oyunlar için optimize edilmiş stilize ve mekanik modeller üretiyor; doku boyama, rigleme ve animasyon süreçlerini yürütüyorum. Modellerimi Unity ve Unreal Engine'e entegre ediyor, 3D baskı ile fiziksel ürünlere dönüştürüyorum.
+          </p>
+
+          <div class="hero__cta reveal">
+            <a class="btn btn--key" href="#work">
+              Projeleri İncele
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5V3z"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="portfolyo/Eray_Guven_Portfolyo.pdf" target="_blank" rel="noopener">
+              Portfolyo İndir
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10"/></svg>
+            </a>
+            <a class="btn btn--ghost" href="cv/Eray_Guven_CV.pdf" target="_blank" rel="noopener">
+              CV İndir
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Çerçevesiz render: banda taşarak sağ kenardan dışarı uzanır -->
+      <figure class="hero__render reveal">
+        <div class="hero__render-stage" id="renderStage" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Mecha robotu: sürükleyerek eğ, tıklayarak tam ekran incele">
+          <img src="Mecha.png" alt="Eray Güven'in Blender'da modellediği bilim kurgu mecha robotu" width="1920" height="1080" fetchpriority="high" draggable="false">
+        </div>
+        <figcaption class="hero__render-hint" aria-hidden="true">↔ sürükle · tıkla incele</figcaption>
+      </figure>
+
+      <dl class="stats wrap">
+        <div class="stat reveal"><dt>tamamlanan proje</dt><dd><span data-count="8">0</span>+</dd><small>Oyun, 3D Sahne &amp; Animasyon</small></div>
+        <div class="stat reveal"><dt>çift anadal (çap)</dt><dd class="stat__text">Animasyon &amp; Dijital Oyun Tasarımı</dd><small>İstanbul Topkapı Üniversitesi</small></div>
+        <div class="stat reveal"><dt>ana araçlar</dt><dd>Blender</dd><small>UE5 · Unity</small></div>
+      </dl>
+    </section>
+
+    <!-- ░░ STAGE 01 · HAKKIMDA & OUTLINER ░░ -->
+    <section class="section about" id="about" data-key="Hakkımda" data-shot="SH030">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>01</span>
+          <h2>Karakter Sayfası</h2>        </header>
+
+        <div class="about__grid">
+          <figure class="portrait reveal">
+            <span class="portrait__tag mono" aria-hidden="true">PLAYER 01</span>
+            <div class="portrait__frame">
+              <img src="eray-guven.jpg" alt="Eray Güven" width="1384" height="1440" loading="lazy">
+              <span class="portrait__scan" aria-hidden="true"></span>
+            </div>
+            <figcaption class="portrait__plate">
+              <b>ERAY GÜVEN</b>
+              <span class="mono">3D ARTIST · GAME DESIGNER</span>
+            </figcaption>
+          </figure>
+
+          <div>
+            <!-- Karakter stat kartı: oyun karakter sayfası gibi (portredeki PLAYER 01 ile eşleşir) -->
+            <div class="charsheet reveal">
+              <div class="charsheet__head">
+                <span class="charsheet__tag mono">STATS</span>
+                <b class="charsheet__name mono">eray_guven</b>
+                <span class="charsheet__mk" aria-hidden="true"></span>
+              </div>
+              <dl class="charsheet__list">
+                <div class="cs-row"><dt>SINIF</dt><dd>3D Sanatçı &amp; Oyun Tasarımcısı</dd></div>
+                <div class="cs-row"><dt>OKUL</dt><dd>İstanbul Topkapı Üniversitesi</dd></div>
+                <div class="cs-row"><dt>ANADAL</dt><dd>Animasyon <span class="cs-badge cs-badge--done mono">MEZUN</span></dd></div>
+                <div class="cs-row"><dt>ÇAP</dt><dd>Dijital Oyun Tasarımı <span class="cs-badge cs-badge--live mono">SÜRÜYOR</span></dd></div>
+                <div class="cs-row"><dt>KONUM</dt><dd>İstanbul, TR</dd></div>
+              </dl>
+            </div>
+
+            <div class="about__text reveal">
+              <p class="big">İlham kaynaklarım</p>
+              <p>Korku edebiyatı okumayı seviyorum, en çok Stephen King ve Lovecraft. Sinema en büyük tutkum. Oyunlarda çoğunlukla single player oyunları tercih ediyorum. Boş zamanlarımda Nomad Sculpt'ta "body horror" tarzında tasarımlar yapıyorum.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ STAGE 02 · PROJELER ░░ -->
+    <section class="section work" id="work" data-key="Projeler" data-shot="SH020">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>02</span>
+          <h2>Projeler</h2>        </header>
+
+        <div class="shots">
+          <!-- 01 · TATLI KABUS: öne çıkan, en büyük kart. Tıklayınca sunum (#tkDeck) açılır. -->
+          <article class="shot shot--feature reveal" data-deck-open="tkDeck" style="--accent:#f0535a">
+            <div class="shot__media">
+              <video class="shot__video" src="tatli-kabus/onizleme.mp4" poster="tatli-kabus/kapak.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+              <span class="shot__badge">ÖNE ÇIKAN</span>
+              <span class="shot__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>01 · 3D KISA ANİMASYON</span><span>2026</span></div>
+              <h3>Tatlı Kabus</h3>
+              <p class="shot__kind">Bitirme Filmi · <b>İstanbul Topkapı Üniversitesi</b></p>
+              <p>Animasyon bölümü bitirme projemiz olan 3D kısa film. Ekibi yönettim; senaryodan müziğe filmin pek çok aşamasında çalıştım.</p>
+              <span class="shot__roles-lbl mono">DAHİL OLDUĞUM BAŞLIKLAR</span>
+              <ul class="tags"><li>Rig</li><li>Karakter Modelleme</li><li>Obje Modelleme</li><li>Takım Yönetimi</li><li>Arka Plan Müziği</li><li>3D Animasyon</li><li>Senaryo</li><li>Storyboard</li></ul>
+              <div class="shot__stores">
+                <span class="shot__cta">Sunumu aç →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 02 · MECHA ROBOT -->
+          <article class="shot shot--mecha reveal" data-project="mecha" style="--accent:#edc106">
+            <div class="shot__media">
+              <img src="Mecha.png" alt="Bilim kurgu mecha robot" loading="lazy">
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>02 · 3D MODEL</span><span>2026</span></div>
+              <h3>Mecha Robot</h3>
+              <p class="shot__kind">Blender &amp; UCUPaint · <b>UDIM PBR</b></p>
+              <p>Kenar aşınma maskeleri ve uyarı çıkartmalarıyla dokulandırılmış, oyuna hazır mecha.</p>
+              <ul class="tags"><li>Hard-Surface</li><li>UCUPaint</li><li>UDIM</li></ul>
+            </div>
+          </article>
+
+          <!-- 03 · GREASE PENCIL KÖŞESİ: tıklayınca galeri açılır (işler main.js → GP_WORKS) -->
+          <article class="shot shot--gp reveal" data-gp-open style="--accent:#f3a482">
+            <div class="shot__media gp-stack" aria-hidden="true">
+              <!-- kapaklar main.js'te GP_PROJECTS'ten dolar: önde 1. çalışma, arkada diğerleri (yoksa "yakında") -->
+              <span class="gp-stack__card" data-gp-slot="2"></span>
+              <span class="gp-stack__card" data-gp-slot="1"></span>
+              <span class="gp-stack__card" data-gp-slot="0"></span>
+              <span class="gp-stack__count" data-gp-count>0 ÇALIŞMA</span>
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>03 · 2D/3D ANİMASYON</span><span>KOLEKSİYON</span></div>
+              <h3>Grease Pencil Köşesi</h3>
+              <p class="shot__kind">Blender Grease Pencil · <b>Klasör</b></p>
+              <p>Blender'ın Grease Pencil aracıyla yaptığım çalışmalar: line art, toon render ve el çizimi efektler.</p>
+              <ul class="tags"><li>Grease Pencil</li><li>Line Art</li><li>Toon Render</li></ul>
+              <div class="shot__stores">
+                <span class="shot__cta">Klasörü aç →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 04 · TERK EDİLMİŞ SCI-FI ARAŞTIRMA ÜSSÜ (Unreal level design): tıklayınca #ueDeck sunumu -->
+          <article class="shot shot--feature shot--feature-rev reveal" data-deck-open="ueDeck" style="--accent:#e0a23a">
+            <div class="shot__media">
+              <video class="shot__video" src="unreal-maden-ussu/onizleme.mp4?v=2" poster="unreal-maden-ussu/kapak.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+              <span class="shot__badge">LEVEL DESIGN</span>
+              <span class="shot__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>04 · UNREAL ENGINE 5.8</span><span>2026</span></div>
+              <h3>Terk Edilmiş Sci-Fi Araştırma Üssü</h3>
+              <p class="shot__kind">Dijital Oyun Projesi · <b>Bireysel Level Tasarımı</b></p>
+              <p>Modular Sci-Fi ve Chaotic Skies hazır asset paketleriyle kurduğum, oyuncuyu yazı olmadan; landmark, ışık ve mekân düzeniyle yönlendiren bir level.</p>
+              <span class="shot__roles-lbl mono">ODAKLANDIĞIM ALANLAR</span>
+              <ul class="tags"><li>Level Design</li><li>Landscape</li><li>Environmental Storytelling</li><li>Işık &amp; Atmosfer</li><li>Material</li><li>Foliage</li></ul>
+              <div class="shot__stores">
+                <span class="shot__cta">Sunumu aç →</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 05 · KUTU OYUNU (yapım aşamasında): görseller gelince .shot__media içine görsel konur, rozet/metin güncellenir -->
+          <article class="shot shot--wip reveal" style="--accent:#7d1430" aria-label="Parçalanmış Diyarlar, kutu oyunu, yapım aşamasında">
+            <div class="shot__media wip-art" aria-hidden="true">
+              <span class="wip-art__dice"></span>
+              <span class="shot__badge">GELİŞTİRİLİYOR</span>
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>05 · KUTU OYUNU</span><span>2026</span></div>
+              <h3>Parçalanmış Diyarlar</h3>
+              <p class="shot__kind">Dijital Oyun Tasarımı · <b>Yapım Aşamasında</b></p>
+              <p>Dijital Oyun Tasarımı kapsamında geliştirdiğim ilk kutu oyunu. Proje tamamlandığında ayrıntılarıyla burada yer alacak.</p>
+              <ul class="tags"><li>Kutu Oyunu</li><li>Oyun Tasarımı</li></ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ STAGE 03 · OYUN SAHNESİ ░░ -->
+    <section class="section" id="play-stage" data-key="Oyun Sahnesi" data-shot="SH010">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>03</span>
+          <h2>Oyun Sahnesi</h2>        </header>
+        <p class="sec-lede reveal" data-i18n="play.lede">
+          <b>HELLHOUND</b>'u doğrudan tarayıcıda oynayabilir, <b>Martı Kaptan</b> ve <b>Sanal Hatıra</b>'nın fragmanlarını buradan izleyebilir, oyunları itch.io'dan inceleyebilirsin.
+        </p>
+
+        <div class="panel game-stage reveal">
+          <div class="panel__bar">
+            <span id="stageTitle">AKTİF_YAPI // HELLHOUND (ITCH.IO)</span>
+          </div>
+
+          <div class="game-stage__tabs" role="tablist" aria-label="Oyun seçici">
+            <button class="chip is-on" data-game="hellhound" role="tab" aria-selected="true">01 · HELLHOUND</button>
+            <button class="chip" data-game="marti-kaptan" lang="en" role="tab" aria-selected="false">02 · Martı Kaptan (itch.io)</button>
+            <button class="chip" data-game="sanal-hatira" lang="en" role="tab" aria-selected="false">03 · Sanal Hatıra (itch.io)</button>
+          </div>
+
+          <div class="game-stage__viewport" id="gameViewport"></div>
+
+          <div class="game-stage__bar">
+            <span class="mono" id="stageHint">KONTROLLER: Yön Tuşları (← ↑ ↓ →) Hareket · Z: Geri Al · R: Bölümü Yenile · Esc: Menü</span>
+            <button class="btn btn--ghost btn--sm" id="fullscreenGameBtn">Tam Ekran ⛶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ SH040 ZAMAN ÇİZELGESİ ░░ -->
+    <section class="section dope" id="dopesheet" data-key="Geçmiş" data-shot="SH040">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>04</span>
+          <h2>Zaman Çizelgesi</h2>        </header>
+        <p class="sec-lede reveal">Eğitimim ve projelerim, yıllara göre.</p>
+
+        <div class="sheet reveal" id="sheet" data-from="2022-09" data-to="2027-02">
+          <div class="sheet__ruler" id="sheetRuler" aria-hidden="true"></div>
+          <div class="sheet__now" id="sheetNow" aria-hidden="true"><span>şimdi</span></div>
+
+          <div class="track" data-start="2026-09" data-end="now">
+            <button class="track__head" aria-expanded="false">
+              <span class="track__co">Dijital Oyun Tasarımı (ÇAP)</span><span class="track__role">Son Sınıf Öğrencisi</span>
+              <span class="track__date">2026 – Devam Ediyor</span>
+            </button>
+            <div class="track__lane"><span class="track__bar"></span></div>
+            <div class="track__body"><p>Unity ile çok oyunculu sistemler ve Unreal Engine 5.8 ile seviye tasarımı üzerine çalışıyor, web tasarımı öğreniyor ve ilk kutu oyunumu geliştiriyorum.</p><span class="track__loc">İstanbul Topkapı Üniversitesi</span></div>
+          </div>
+
+          <div class="track" data-start="2026-10" data-end="2026-11">
+            <button class="track__head" aria-expanded="false">
+              <span class="track__co">Sanal Hatıra &amp; Sci-Fi Araştırma Üssü</span><span class="track__role">Oyun &amp; Seviye Tasarımcısı</span>
+              <span class="track__date">Eki 2026 – Kas 2026</span>
+            </button>
+            <div class="track__lane"><span class="track__bar"></span></div>
+            <div class="track__body"><p>itch.io'da yayınlanan Sanal Hatıra oyununda tasarımcı olarak yer aldım. Unreal Engine 5.8'de Sci-Fi Araştırma Üssü seviye tasarımını hazırladım.</p><span class="track__loc">itch.io · Unity · Unreal Engine 5.8</span></div>
+          </div>
+
+          <div class="track" data-start="2026-09" data-end="2026-10">
+            <button class="track__head" aria-expanded="false">
+              <span class="track__co">Lighthouse Visual Effects</span><span class="track__role">Stajyer · 3D Modelleme</span>
+              <span class="track__date">Eyl 2026 · 1 ay</span>
+            </button>
+            <div class="track__lane"><span class="track__bar"></span></div>
+            <div class="track__body"><p>Lighthouse Visual Effects'te 3D modelleme stajı yaptım.</p><span class="track__loc">Kadıköy, İstanbul</span></div>
+          </div>
+
+          <div class="track" data-start="2026-03" data-end="2026-06">
+            <button class="track__head" aria-expanded="false">
+              <span class="track__co">Tatlı Kabus</span><span class="track__role">3D Animatör &amp; Modelleyici</span>
+              <span class="track__date">Mar 2026 – Haz 2026</span>
+            </button>
+            <div class="track__lane"><span class="track__bar"></span></div>
+            <div class="track__body"><p>Animasyon bölümü bitirme filmimiz. Son sınıfın bahar dönemi boyunca karakter modelleme, rigleme ve animasyon üzerinde çalıştım.</p><span class="track__loc">Blender · UCUPaint · Adobe Audition</span></div>
+          </div>
+
+          <div class="track" data-start="2022-09" data-end="2026-06">
+            <button class="track__head" aria-expanded="false">
+              <span class="track__co">Animasyon Lisans Eğitimi</span><span class="track__role">Mezun · İstanbul Topkapı Üniversitesi</span>
+              <span class="track__date">Eyl 2022 – Haz 2026</span>
+            </button>
+            <div class="track__lane"><span class="track__bar"></span></div>
+            <div class="track__body"><p>2D/3D animasyon prensipleri, karakter rigleme, hikaye anlatımı, ses tasarımı ve görsel geliştirme üzerine lisans eğitimi tamamlandı.</p><span class="track__loc">İstanbul, Türkiye</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ SH050 YETENEKLER ░░ -->
+    <section class="section skills" id="skills" data-key="Araçlar" data-shot="SH050">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>05</span>
+          <h2>Araçlar</h2>        </header>
+
+        <!-- ARAÇLAR (stüdyo): solda yuvarlak logolu araç ızgarası (genel puan noktalarıyla),
+             tıklanan aracın beceri seviyeleri sağda. Tüm veriler main.js → TOOLS listesindedir. -->
+        <!-- "studio--select": oyunlardaki karakter seçme ekranı (main.js §7c). Eski ızgaraya dönmek için bu sınıfı sil. -->
+        <div class="studio studio--select reveal" id="studio">
+          <aside class="studio__detail" data-studio-detail aria-live="polite"></aside>
+          <div class="studio__map">
+            <div class="studio__rows" data-studio-rows role="group" aria-label="Araçlar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ░░ STAGE 06 · 3D MAĞAZA (ücretsiz modeller, yatay kayan şerit) ░░
+         Mağaza açılınca: .store-item'lardaki "is-locked" sınıfını kaldır, fiyat ve
+         "Satın al" linklerini ekle. -->
+    <section class="section store" id="store" data-key="3D Mağaza">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>06</span>
+          <h2>3D Mağaza</h2>        </header>
+        <p class="sec-lede reveal" data-i18n="store.lede">Oyun ve animasyon projelerinde kullanabileceğin, kendi ürettiğim 3D varlıklar. Burada <b>ücretsiz modeller</b> paylaşacağım; ücretli olanlar ArtStation sayfamda.</p>
+
+        <div class="store-carousel reveal">
+        <div class="store-grid" id="storeTrack">
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">MODEL KİTİ</span>
+            <h3>Mecha Parça Kiti</h3>
+            <p>Modüler hard-surface parçalar, UDIM PBR dokularıyla.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">PROP PAKETİ</span>
+            <h3>Stilize Prop Seti</h3>
+            <p>Oyuna hazır, düşük poligonlu stilize objeler.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">MATERYAL</span>
+            <h3>PBR Materyal Seti</h3>
+            <p>Blender için prosedürel ve dokulu materyaller.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">FIRÇA</span>
+            <h3>Grease Pencil Fırçaları</h3>
+            <p>Çizim ve animasyon için özel fırça paketi.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">OYUNA HAZIR PROP</span>
+            <h3>Balkabağı Fener Seti</h3>
+            <p>Cadılar Bayramı temalı, düşük poligonlu fenerler.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">ÇEVRE</span>
+            <h3>Sci-Fi Koridor Modülleri</h3>
+            <p>Birbirine geçen duvar, zemin ve kapı parçaları.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">OYUN PARÇASI</span>
+            <h3>Kutu Oyunu Piyonları</h3>
+            <p>3D baskıya uygun piyon ve zar modelleri.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">ÇEVRE</span>
+            <h3>Low-Poly Doğa Paketi</h3>
+            <p>Oyun sahneleri için stilize ağaç, çalı ve kaya.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+          <article class="store-item is-locked">
+            <div class="store-item__art"><span class="store-item__lock" aria-hidden="true"></span></div>
+            <span class="store-item__cat mono">KARAKTER</span>
+            <h3>Stilize Mini Robot</h3>
+            <p>Basit animasyonlara hazır, rigli küçük robot.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">ÜCRETSİZ</span><span class="store-item__soon">YAKINDA</span></div>
+          </article>
+        </div>
+          <button class="store-nav store-nav--prev" type="button" aria-label="Önceki modeller">‹</button>
+          <button class="store-nav store-nav--next" type="button" aria-label="Sonraki modeller">›</button>
+        </div>
+
+        <!-- SATIŞTAKİ ÜRÜN (şimdilik gizli): geri eklemek için aşağıdaki <a> kartını storeTrack içine taşı. -->
+        <template>
+          <a class="store-item store-item--live" href="https://www.artstation.com/marketplace/p/KbrM7/game-ready-classic-red-pull-wagon-hand-painted" target="_blank" rel="noopener">
+            <div class="store-item__art"><img src="satis-model-gorselleri/pull-wagon.jpg" alt="El boyaması kırmızı oyuncak çekme arabası, Cadılar Bayramı bahçesinde" loading="lazy"><span class="store-item__live mono">SATIŞTA</span></div>
+            <span class="store-item__cat mono">OYUNA HAZIR PROP</span>
+            <h3>Klasik Kırmızı Çekme Arabası</h3>
+            <p>El boyaması dokulu, oyuna hazır stilize model.</p>
+            <div class="store-item__foot mono"><span class="store-item__price">$4+</span><span class="store-item__buy">ArtStation ↗</span></div>
+          </a>
+        </template>
+
+      </div>
+    </section>
+
+    <!-- ░░ STAGE 07 · İLETİŞİM ░░ -->
+    <section class="section contact" id="contact" data-key="İletişim" data-shot="SH060">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <span class="stage-tag" aria-hidden="true"><b>◆</b><i>GÖREV</i>07</span>
+          <h2>Son Kare</h2>        </header>
+
+        <h2 class="contact__title reveal">Birlikte yeni dünyalar<br><em data-spring>inşa edelim.</em></h2>
+
+        <div class="contact__mail reveal">
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=erayguven24@gmail.com" class="mail" target="_blank" rel="noopener">erayguven24@gmail.com</a>
+          <button class="btn btn--ghost btn--sm" id="copyMail" data-copy="erayguven24@gmail.com">Kopyala</button>
+        </div>
+
+        <div class="contact__grid">
+          <div class="contact__col contact__col--logo reveal">
+            <button class="contact__logo" type="button" data-logo-inspect aria-label="Logoyu büyüt">
+              <img src="Logo.png" alt="Eray Güven logosu" width="167" height="250" loading="lazy">
+            </button>
+            <div class="contact__col-txt">
+              <span class="mono label">konum</span>
+              <span>İstanbul, Türkiye</span>
+              <a class="btn btn--key btn--sm" href="#play-stage">Oyunları Oyna ↑</a>
+            </div>
+          </div>
+          <div class="contact__col reveal">
+            <span class="mono label">platformlar</span>
+            <a href="https://eray-guven.itch.io/" target="_blank" rel="noopener">itch.io ↗</a>
+            <a href="https://www.artstation.com/eraygvn" target="_blank" rel="noopener">ArtStation ↗</a>
+            <a href="https://www.linkedin.com/in/eray-g%C3%BCven-3ab773294" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+          <div class="contact__col contact__col--status reveal">
+            <span class="mono label">durum</span>
+            <span><b data-durum></b></span>
+            <span>Oyun tasarımı ve 3D sanat projeleri için iletişime açık.</span>
+          </div>
+          <div class="contact__col contact__col--docs reveal">
+            <span class="mono label">belgeler</span>
+            <a class="btn btn--ghost btn--sm" href="portfolyo/Eray_Guven_Portfolyo.pdf" target="_blank" rel="noopener">Portfolyo İndir (PDF) ↗</a>
+            <a class="btn btn--key btn--sm" href="cv/Eray_Guven_CV.pdf" target="_blank" rel="noopener">CV İndir (PDF) ↗</a>
+          </div>
+        </div>
+
+        <footer class="foot">
+          <span>© <span id="year">2026</span> Eray Güven</span>
+          <span class="mono">GÖREV TAMAMLANDI · tüm görevler bitti</span>
+          <a href="#hero" class="mono">GÖREV 00'a dön ↑</a>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- ░░ ALT SEQUENCER ÇUBUĞU: bölümler = stage şeritleri ░░ -->
+  <div class="timebar" id="timebar" role="region" aria-label="Sayfa sequencer çubuğu">
+    <button class="tb-play" id="tbPlay" aria-label="Sayfayı oynat (Space)" title="Oynat / Duraklat (Space)">
+      <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>
+    </button>
+    <button class="tb-speed mono" id="tbSpeed" aria-label="Oynatma hızı" title="Oynatma hızı">1×</button>
+    <div class="tb-seq" id="tbRuler" aria-label="Bölümler arasında gezin" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="tb-strips" id="tbKeys"></div>
+      <div class="tb-head" id="tbHead"><span class="tb-head__num mono" id="tbHeadNum">0%</span></div>
+    </div>
+    <div class="tb-info mono">
+      <span class="tb-shot" id="tbShot">GÖREV 00 · Giriş</span>
+      <span class="tb-frame"><span id="tbFrame">000</span><span class="muted">% SYNC</span></span>
+    </div>
+    <span class="tb-hint mono" aria-hidden="true">SPACE ▶</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ░░ PROJE DETAY PENCERESİ (MODAL) ░░ -->
+  <div class="modal" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__box">
+      <div class="panel__bar">
+        <span id="modalShotCode">İNCELEYİCİ // SH021</span>
+        <button class="modal__close mono" data-close-modal aria-label="Pencereyi kapat">ESC · KAPAT ✕</button>
+      </div>
+      <div class="modal__scroll">
+        <div class="modal__media">
+          <img id="modalImg" src="" alt="">
+        </div>
+        <div class="modal__content">
+          <div class="modal__meta">
+            <span class="mono" id="modalCategory">OYUN · UNITY</span>
+            <span class="mono" id="modalDate">KASIM 2026</span>
+          </div>
+          <h2 id="modalTitle">Proje Başlığı</h2>
+          <p class="modal__sub" id="modalSub">Alt başlık</p>
+          <p class="modal__desc" id="modalDesc">Detaylı açıklama buraya gelecek.</p>
+          <div class="modal__specs" id="modalSpecs"></div>
+          <div class="modal__actions" id="modalActions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ TATLI KABUS SUNUMU (slaytlar) ░░ -->
+  <div class="tk" id="tkDeck" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Tatlı Kabus proje sunumu">
+    <div class="tk__bar">
+      <span class="tk__brand mono">TATLI KABUS // <b data-tk-index>01 / 07</b> · <span data-tk-label>KAPAK</span></span>
+      <button class="chip is-on" type="button" data-tk-close aria-label="Sunumu kapat">ESC ✕</button>
+    </div>
+
+    <div class="tk__track">
+      <!-- 01 KAPAK -->
+      <section class="tk-slide tk-slide--cover" data-label="KAPAK">
+        <img class="tk-slide__bg" src="tatli-kabus/kapak.jpg" alt="Tatlı Kabus: gece, Cadılar Bayramı süslü ev">
+        <div class="tk-cover">
+          <span class="tk-kicker mono">BİTİRME PROJESİ · 2026</span>
+          <h2 class="tk-cover__title">Tatlı Kabus</h2>
+          <p>3D Kısa Animasyon Filmi · İstanbul Topkapı Üniversitesi Animasyon Bölümü</p>
+          <div class="tk-cover__meta mono"><span>4:47 DK</span><span>BLENDER</span><span>EKİP PROJESİ</span></div>
+          <button class="btn btn--key" type="button" data-tk-go="1">Filmi İzle ▶</button>
+        </div>
+      </section>
+
+      <!-- 02 FİLM -->
+      <section class="tk-slide tk-slide--film" data-label="FİLM">
+        <div class="tk-film">
+          <video id="tkVideo" src="tatli-kabus/tatli-kabus-film.mp4" poster="tatli-kabus/kapak.jpg" controls preload="none" playsinline></video>
+        </div>
+      </section>
+
+      <!-- 03 ATMOSFER -->
+      <section class="tk-slide tk-slide--split" data-label="ATMOSFER">
+        <figure class="tk-media"><img src="tatli-kabus/hol.jpg" alt="Evin giriş holü, kapının arkasından bakan karakter" loading="lazy"></figure>
+        <div class="tk-text">
+          <span class="tk-kicker mono">03 · ATMOSFER &amp; SAHNE</span>
+          <h3>Stilize bir kabus dünyası</h3>
+          <p>Cadılar Bayramı temalı, el çizimi çizgi detaylarıyla dokulanmış stilize bir dünya. Mor-lacivert gece ışığı ile sıcak kırmızı iç mekan ışığı arasındaki zıtlık filmin duygusunu taşıyor.</p>
+          <ul class="tags"><li>Sahne Tasarımı</li><li>Işık</li><li>Stilize Doku</li></ul>
+        </div>
+      </section>
+
+      <!-- 04 KARAKTER -->
+      <section class="tk-slide tk-slide--split tk-slide--rev" data-label="KARAKTER">
+        <figure class="tk-media tk-media--dark"><img src="tatli-kabus/karakter.jpg" alt="Ana karakter ve aksesuarları: el arabası, tavşan maskesi, balkabağı sepeti" loading="lazy"></figure>
+        <div class="tk-text">
+          <span class="tk-kicker mono">04 · KARAKTER</span>
+          <h3>Ana karakter &amp; aksesuarlar</h3>
+          <p>Chibi oranlarında modellenen ana karakter; el arabası, tavşan maskesi ve balkabağı sepetiyle birlikte. Karakter animasyon için rig'lendi, objeler ayrı ayrı modellendi.</p>
+          <ul class="tags"><li>Karakter Modelleme</li><li>Obje Modelleme</li><li>Rig</li></ul>
+        </div>
+      </section>
+
+      <!-- 05 YARATIK -->
+      <section class="tk-slide tk-slide--split" data-label="YARATIK">
+        <figure class="tk-media tk-media--dark"><img src="tatli-kabus/yaratik.jpg" alt="Kabus yaratığı karakter modeli" loading="lazy"></figure>
+        <div class="tk-text">
+          <span class="tk-kicker mono">05 · KABUS</span>
+          <h3>Kabusun yüzü</h3>
+          <p>Uzun gövdesi, maske yüzü ve boynuzlarıyla filmin “kabus” tarafını temsil eden yaratık. Tatlı ile ürkütücüyü aynı karede buluşturmak filmin ana fikri.</p>
+          <ul class="tags"><li>Modelleme</li><li>Rig</li><li>Animasyon</li></ul>
+        </div>
+      </section>
+
+      <!-- 06 SÜREÇ: viewport ↔ render karşılaştırma -->
+      <section class="tk-slide tk-slide--process" data-label="SÜREÇ">
+        <div class="tk-text tk-text--top">
+          <span class="tk-kicker mono">06 · SÜREÇ</span>
+          <h3>Viewport'tan final render'a</h3>
+          <p>Çizgiyi sürükle: solda rig'li sahnenin Blender viewport hâli, sağda final render.</p>
+        </div>
+        <div class="tk-compare" id="tkCompare" style="--x:50%">
+          <img src="tatli-kabus/koridor-render.jpg" alt="Koridor sahnesi, final render" loading="lazy">
+          <img class="tk-compare__top" src="tatli-kabus/koridor-viewport.jpg" alt="Koridor sahnesi, Blender viewport ve rig" loading="lazy">
+          <span class="tk-compare__lbl tk-compare__lbl--l mono">VIEWPORT</span>
+          <span class="tk-compare__lbl tk-compare__lbl--r mono">RENDER</span>
+          <input class="tk-compare__range" type="range" min="0" max="100" value="50" aria-label="Viewport ve render karşılaştırma">
+          <span class="tk-compare__handle" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <!-- 07 ROLÜM -->
+      <section class="tk-slide tk-slide--roles" data-label="ROLÜM">
+        <img class="tk-slide__bg tk-slide__bg--dim" src="tatli-kabus/kapak.jpg" alt="" loading="lazy">
+        <div class="tk-roles">
+          <span class="tk-kicker mono">07 · BU PROJEDE BEN</span>
+          <h3>Dahil olduğum başlıklar</h3>
+          <ol class="tk-roles__grid">
+            <li><b>01</b>Takım Yönetimi</li>
+            <li><b>02</b>Senaryo</li>
+            <li><b>03</b>Storyboard</li>
+            <li><b>04</b>Karakter Modelleme</li>
+            <li><b>05</b>Obje Modelleme</li>
+            <li><b>06</b>Rig</li>
+            <li><b>07</b>3D Animasyon</li>
+            <li><b>08</b>Arka Plan Müziği</li>
+          </ol>
+          <button class="btn btn--key" type="button" data-tk-go="1">Filmi İzle ▶</button>
+        </div>
+      </section>
+    </div>
+
+    <button class="tk__nav tk__nav--prev" type="button" data-tk-step="-1" aria-label="Önceki slayt"></button>
+    <button class="tk__nav tk__nav--next" type="button" data-tk-step="1" aria-label="Sonraki slayt"></button>
+    <div class="tk__dots" role="tablist" aria-label="Slaytlar"></div>
+  </div>
+
+  <!-- ░░ TERK EDİLMİŞ SCI-FI ARAŞTIRMA ÜSSÜ SUNUMU (Unreal Engine 5.8 · level design) ░░
+       Not: Her slaytta farklı bir görsel kullanılır (aynı/benzer görsel tekrar edilmez). -->
+  <div class="tk tk--ue" id="ueDeck" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Terk Edilmiş Sci-Fi Araştırma Üssü proje sunumu">
+    <div class="tk__bar">
+      <span class="tk__brand mono">SCI-FI ARAŞTIRMA ÜSSÜ // <b data-tk-index>01 / 09</b> · <span data-tk-label>KAPAK</span></span>
+      <button class="chip is-on" type="button" data-tk-close aria-label="Sunumu kapat">ESC ✕</button>
+    </div>
+
+    <div class="tk__track">
+      <!-- 01 KAPAK -->
+      <section class="tk-slide tk-slide--cover" data-label="KAPAK">
+        <img class="tk-slide__bg" src="unreal-maden-ussu/kapak.jpg" alt="Gezegen yüzeyinde yükselen dev kule ve fırtınalı altın gökyüzü">
+        <div class="tk-cover">
+          <span class="tk-kicker mono">LEVEL DESIGN · UNREAL ENGINE 5.8</span>
+          <h2 class="tk-cover__title tk-cover__title--sm"><span class="tk-cover__pre">Terk Edilmiş</span>Sci&#8209;Fi Araştırma Üssü</h2>
+          <p>Dijital Oyun Projesi-I vize projem. Hazır asset paketleriyle kurduğum, çevresel hikâye anlatımı ve oyuncu yönlendirme odaklı bir bölüm tasarımı.</p>
+          <div class="tk-cover__meta mono"><span>UE 5.8</span><span>~1 KM² ARAZİ</span><span>HAZIR ASSET PAKETLERİ</span></div>
+          <div class="tk-cover__btns">
+            <button class="btn btn--key" type="button" data-tk-go="1">Oynanışı İzle ▶</button>
+            <a class="btn btn--ghost tk-btn-ghost" href="https://lnkd.in/p/dSKXuDfD" target="_blank" rel="noopener">LinkedIn'de Gör ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 OYNANIŞ -->
+      <section class="tk-slide tk-slide--film" data-label="OYNANIŞ">
+        <div class="tk-film">
+          <video src="unreal-maden-ussu/oynanis.mp4" poster="unreal-maden-ussu/kapak.jpg" controls preload="none" playsinline></video>
+        </div>
+      </section>
+
+      <!-- 03 MOODBOARD -->
+      <section class="tk-slide tk-slide--split tk-slide--rev tk-slide--wide-media" data-label="MOODBOARD">
+        <figure class="tk-media tk-media--dark tk-media--contain"><img src="unreal-maden-ussu/moodboard.jpg" alt="Moodboard: asset, landmark ve gökyüzü referansları" loading="lazy"></figure>
+        <div class="tk-text">
+          <span class="tk-kicker mono">03 · MOODBOARD</span>
+          <h3>Konsept &amp; referanslar</h3>
+          <p data-i18n="ue.mood">Üç başlıkta toplanan görsel yön: <b>asset</b> dili için terk edilmiş modüler üsler, uzaktan okunan bir <b>landmark</b> ve gökyüzü için <b>Riddick 3</b> filminin sıcak, tozlu altın tonları.</p>
+          <ul class="tags"><li>Asset</li><li>Landmark</li><li>Gökyüzü</li></ul>
+        </div>
+      </section>
+
+      <!-- 04 KURGU: gelen yol → A bölgesi → giden yol -->
+      <section class="tk-slide tk-slide--flow" data-label="KURGU">
+        <div class="tk-text tk-text--top">
+          <span class="tk-kicker mono">04 · LEVEL KURGUSU</span>
+          <h3>Gelen Yol → A Bölgesi → Giden Yol</h3>
+          <p>Oyuncu nereden geldiğini, burada ne yapacağını ve nereye gideceğini tek bir yazı okumadan, mekânın kendisinden anlıyor.</p>
+        </div>
+        <ol class="tk-flow">
+          <li>
+            <figure><img src="unreal-maden-ussu/gelen-yol.jpg" alt="Gelen yol: kayalık arazi, bataklık ve dağınık yük kutuları" loading="lazy"></figure>
+            <b class="mono">01 · GELEN YOL</b>
+            <span>Dağınık yük kutuları ve kayalık arazi: geride kalan, terk edilmiş bir yolculuk.</span>
+          </li>
+          <li class="is-key">
+            <figure><img src="unreal-maden-ussu/a-bolgesi-genel.jpg" alt="A Bölgesi: araştırma üssünün genel görünümü" loading="lazy"></figure>
+            <b class="mono">A · BÖLGE</b>
+            <span>Üssün kalbi: platformlar, modüller ve hikâyeyi anlatan yerleşim.</span>
+          </li>
+          <li>
+            <figure><img src="unreal-maden-ussu/giden-yol.jpg" alt="Giden yol: uzaktaki kuleye uzanan arazi" loading="lazy"></figure>
+            <b class="mono">02 · GİDEN YOL</b>
+            <span>Ufuktaki dev kule bir sonraki hedefi gösteriyor.</span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 05 OYUNCU AKIŞI (yukarıdan harita: Main = ana yol, Side = yan yollar) -->
+      <section class="tk-slide tk-slide--split tk-slide--wide-media tk-slide--map" data-label="AKIŞ">
+        <figure class="tk-media tk-media--dark tk-media--contain"><img src="unreal-maden-ussu/topdown.jpg" alt="Sahnenin yukarıdan akış haritası: sarı ana yol, turkuaz yan yollar" loading="lazy"></figure>
+        <div class="tk-text">
+          <span class="tk-kicker mono">05 · OYUNCU AKIŞI</span>
+          <h3>Ana yol &amp; yan yollar</h3>
+          <p data-i18n="ue.flow">Sahnenin yukarıdan akış haritası. <b class="tk-key-main">Sarı çizgi</b> gelen yoldan A Bölgesi'ne ve oradan giden yola uzanan <b>ana yolu</b>, <b class="tk-key-side">turkuaz çizgiler</b> keşfe açılan <b>yan yolları</b> gösteriyor.</p>
+          <p>Her noktadan görünen dev kule landmark olarak yön veriyor; sarı bataklık alanları yürünebilir zemini sınırlıyor.</p>
+          <ul class="tags"><li>Main Path</li><li>Side Path</li><li>Landmark</li></ul>
+        </div>
+      </section>
+      <!-- 06 A BÖLGESİ -->
+      <section class="tk-slide tk-slide--gallery" data-label="A BÖLGESİ">
+        <div class="tk-text tk-text--top">
+          <span class="tk-kicker mono">06 · A BÖLGESİ</span>
+          <h3>Üssün kalbi</h3>
+          <p>Platformlar, merdivenler, modüller ve depolama tankları oyuncunun bu bölgede ne yapacağını mekânın düzeninden okutuyor.</p>
+        </div>
+        <div class="tk-gallery tk-gallery--two">
+          <figure><img src="unreal-maden-ussu/a-bolgesi-1.jpg" alt="A Bölgesi: platform, merdivenler ve bataklık" loading="lazy"></figure>
+          <figure><img src="unreal-maden-ussu/a-bolgesi-ust.jpg" alt="A Bölgesi yukarıdan: platformlar, modüller ve depolama tankları" loading="lazy"></figure>
+        </div>
+      </section>
+
+      <!-- 07 BLOCKOUT ↔ FİNAL -->
+      <section class="tk-slide tk-slide--process" data-label="BLOCKOUT">
+        <div class="tk-text tk-text--top">
+          <span class="tk-kicker mono">07 · BLOCKOUT → FİNAL</span>
+          <h3>Gri kutulardan yaşayan üsse</h3>
+          <p>Çizgiyi sürükle: aynı kadrajda yaşam modülünün gri kutulardan oluşan blockout hâli ve son hâli.</p>
+        </div>
+        <div class="tk-compare" style="--x:50%;--ar:1832/897">
+          <img src="unreal-maden-ussu/karsilastirma-final.jpg" alt="Yaşam modülü ve merdivenler, final hâli" loading="lazy">
+          <img class="tk-compare__top" src="unreal-maden-ussu/karsilastirma-blockout.jpg" alt="Yaşam modülü ve merdivenler, blockout hâli" loading="lazy">
+          <span class="tk-compare__lbl tk-compare__lbl--l mono">BLOCKOUT</span>
+          <span class="tk-compare__lbl tk-compare__lbl--r mono">FİNAL</span>
+          <input class="tk-compare__range" type="range" min="0" max="100" value="50" aria-label="Blockout ve final karşılaştırma">
+          <span class="tk-compare__handle" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <!-- 08 ÜRETİM AKIŞI -->
+      <section class="tk-slide tk-slide--steps" data-label="ÜRETİM">
+        <div class="tk-text tk-text--top">
+          <span class="tk-kicker mono">08 · ÜRETİM AKIŞI</span>
+          <h3>Kütleden sahneye</h3>
+          <p>Önce yapıların kütleleri ve ölçeği blockout ile kuruldu, ardından Unreal Engine 5.8'de hazır asset'ler yerleştirilip landscape, foliage, ışık ve atmosfer işlendi.</p>
+        </div>
+        <ol class="tk-steps tk-steps--two">
+          <li>
+            <figure><img src="unreal-maden-ussu/blockout-2.jpg" alt="Blockout: yapı kütleleri ve ölçek" loading="lazy"></figure>
+            <div class="tk-step__cap"><b>01</b><div><strong>Kütle &amp; Ölçek Çalışması</strong><span>Yapılar gri kutularla yerleştirildi, karaktere göre ölçek ve yol genişlikleri test edildi.</span></div></div>
+          </li>
+          <li>
+            <figure><img src="unreal-maden-ussu/editor.jpg" alt="Unreal Engine 5.8 editöründe sahne" loading="lazy"></figure>
+            <div class="tk-step__cap"><b>02</b><div><strong>Unreal Engine 5.8'de Sahne Kurulumu</strong><span>Hazır asset'lerin yerleşimi, landscape boyama, foliage, ışık ve atmosfer.</span></div></div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- 09 ROLÜM -->
+      <section class="tk-slide tk-slide--roles" data-label="ROLÜM">
+        <div class="tk-roles">
+          <span class="tk-kicker mono">09 · BİREYSEL PROJE</span>
+          <h3>Projede odaklandığım alanlar</h3>
+          <ol class="tk-roles__grid">
+            <li><b>01</b>Level Design</li>
+            <li><b>02</b>Landscape</li>
+            <li><b>03</b>Environmental Storytelling</li>
+            <li><b>04</b>Asset Yerleşimi</li>
+            <li><b>05</b>Işık &amp; Atmosfer</li>
+            <li><b>06</b>Material</li>
+            <li><b>07</b>Foliage</li>
+            <li><b>08</b>Kompozisyon</li>
+          </ol>
+          <p class="tk-credit mono">KULLANILAN HAZIR ASSET PAKETLERİ: <b>MODULAR SCI-FI</b> · <b>CHAOTIC SKIES</b></p>
+          <div class="tk-cover__btns tk-cover__btns--c">
+            <button class="btn btn--key" type="button" data-tk-go="1">Oynanışı İzle ▶</button>
+            <a class="btn btn--ghost tk-btn-ghost" href="https://lnkd.in/p/dSKXuDfD" target="_blank" rel="noopener">LinkedIn'de Gör ↗</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <button class="tk__nav tk__nav--prev" type="button" data-tk-step="-1" aria-label="Önceki slayt"></button>
+    <button class="tk__nav tk__nav--next" type="button" data-tk-step="1" aria-label="Sonraki slayt"></button>
+    <div class="tk__dots" role="tablist" aria-label="Slaytlar"></div>
+  </div>
+
+  <!-- ░░ GREASE PENCIL GALERİSİ ░░ -->
+  <div class="gp" id="gpGallery" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Grease Pencil galerisi">
+    <div class="gp__bar">
+      <div class="gp__crumb">
+        <button class="chip gp__back" type="button" data-gp-back aria-label="Klasöre geri dön">← KLASÖR</button>
+        <span class="gp__title mono">GREASE PENCIL KÖŞESİ // <b id="gpIndex">KLASÖR</b></span>
+      </div>
+      <button class="chip is-on" type="button" data-gp-close aria-label="Galeriyi kapat">ESC ✕</button>
+    </div>
+    <!-- klasör görünümü: çalışma kartları (main.js → GP_PROJECTS) -->
+    <div class="gp__folder" id="gpFolder"></div>
+    <div class="gp__stage">
+      <button class="gp__nav gp__nav--prev" type="button" data-gp-step="-1" aria-label="Önceki iş"></button>
+      <figure class="gp__view" id="gpView"></figure>
+      <button class="gp__nav gp__nav--next" type="button" data-gp-step="1" aria-label="Sonraki iş"></button>
+    </div>
+    <div class="gp__info">
+      <div>
+        <h3 id="gpName"></h3>
+        <p id="gpDesc"></p>
+      </div>
+      <span class="gp__meta mono" id="gpMeta"></span>
+    </div>
+    <div class="gp__thumbs" id="gpThumbs" role="tablist" aria-label="İşler"></div>
+  </div>
+
+  <!-- ░░ RENDER İNCELEYİCİ (yakınlaştır / gez) ░░ -->
+  <div class="inspect" id="inspect" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Mecha robot inceleyici">
+    <div class="inspect__bar">
+      <span class="inspect__title">İNCELEYİCİ // UNIT_01 · MECHA</span>
+      <div class="inspect__tools">
+        <button class="chip" type="button" data-zoom="out" aria-label="Uzaklaş">−</button>
+        <span class="inspect__pct" id="inspectPct" aria-live="polite">100%</span>
+        <button class="chip" type="button" data-zoom="in" aria-label="Yakınlaş">+</button>
+        <button class="chip" type="button" data-zoom="reset">Sıfırla</button>
+        <button class="chip is-on" type="button" data-inspect-close aria-label="İnceleyiciyi kapat">ESC ✕</button>
+      </div>
+    </div>
+    <div class="inspect__view" id="inspectView">
+      <img id="inspectImg" src="Mecha.png" alt="Mecha robot, yakın inceleme" draggable="false">
+    </div>
+    <p class="inspect__help">Tekerlek / sıkıştır: yakınlaş · Sürükle / iki parmakla kaydır: gez · Çift tık: 2× · 0: sıfırla</p>
+  </div>
+
+  <script src="durum.js"></script>
+  <script src="lang.js?v=20261214c" defer></script>
+  <script src="main.js?v=20261217a" defer></script>
+</body>
+</html>
