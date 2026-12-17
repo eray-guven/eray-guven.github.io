@@ -2255,7 +2255,8 @@
      ------------------------------------------------------------------------ */
   const sfx = (() => {
     let ac = null, master = null, ui = null, out = null, on = false; // out: o an çalan sesin gideceği kanal
-    try { on = localStorage.getItem("sound") === "1"; } catch (e) {}
+    on = true; // ses varsayılan AÇIK; ziyaretçi kapatırsa tercihi hatırlanır
+    try { on = localStorage.getItem("sound") !== "0"; } catch (e) {}
     // tarayıcı sayfada bir tıklama/tuş görmeden ses motorunu başlatmaya izin vermez
     const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
     function ensure() {
@@ -2495,11 +2496,16 @@
     const ctx = cvs.getContext("2d");
 
     let W = 0, H = 0, dpr = 1;
+    // Dokunmatik ekran: tuval sayfayla birlikte kayar (position: absolute). Ekrana sabit tuvalde
+    // parmakla kaydırınca robot bir kare geriden geliyor, takılıyor gibi görünüyordu.
+    const touch = matchMedia("(pointer: coarse)").matches, PAD = touch ? 320 : 0;
+    if (touch) cvs.classList.add("is-touch");
     const S = innerWidth < 640 ? 0.8 : 1; // ölçek
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = innerWidth; H = innerHeight;
-      cvs.width = W * dpr; cvs.height = H * dpr;
+      cvs.width = W * dpr; cvs.height = (H + 2 * PAD) * dpr;
+      if (touch) { cvs.style.width = W + "px"; cvs.style.height = H + 2 * PAD + "px"; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
@@ -3228,9 +3234,12 @@
       prev = now;
       pointer.x = pointer.cx + scrollX; pointer.y = pointer.cy + scrollY; // imleç → sayfa koordinatı
       update(dt);
-      ctx.clearRect(0, 0, W, H);
+      // tuvalin sayfadaki üst kenarı (sayfa sonunu uzatmasın diye gövde yüksekliğiyle sınırlı)
+      const oy = touch ? clamp(scrollY - PAD, 0, Math.max(0, document.body.offsetHeight - H - 2 * PAD)) : scrollY;
+      if (touch) cvs.style.top = oy + "px";
+      ctx.clearRect(0, 0, W, H + 2 * PAD);
       ctx.save();
-      ctx.translate(-scrollX, -scrollY); // sayfa koordinatından ekrana çiz
+      ctx.translate(-scrollX, -oy); // sayfa koordinatından tuvale çiz
       // Ayak izleri: robot ekrandan çıksa da yavaşça silinmeye devam eder
       for (let i = prints.length - 1; i >= 0; i--) { prints[i].t += dt; if (prints[i].t > 2.6) prints.splice(i, 1); }
       drawPrints();

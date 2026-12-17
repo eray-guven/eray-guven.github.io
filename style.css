@@ -408,6 +408,14 @@ html[data-theme="dark"] .top-tools > .chip:not(.is-on):hover { background: rgba(
   z-index: 45; pointer-events: none; /* üst menü (50) ve zaman çizelgesinin (60) altında */
 }
 
+.spider-fx.is-touch { position: absolute; inset: auto; left: 0; top: 0; }
+
+/* Telefon ve tablette parmakla basılı tutunca yazılar seçilmesin (form alanları ve e-posta hariç) */
+@media (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, a[href^="mailto:"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+}
+
 /* Metin imleci (yanıp sönen dikey çizgi) yalnızca yazılabilir alanlarda görünsün */
 body { caret-color: transparent; }
 input, textarea, select, [contenteditable="true"] { caret-color: auto; }
@@ -472,6 +480,8 @@ html.has-cursor .cursor-dot { display: block; }
 
 /* Ana İsim & Turuncu Tonlu "Güven" */
 .hero__title {
+  /* Segoe UI yoksa (telefon, tablet) Poppins: sistem yazı tiplerinde dış hat harflerin içinde çizgi çıkıyordu */
+  font-family: "Segoe UI", "Poppins", sans-serif;
   font-size: clamp(64px, 8.5vw, 132px);
   font-weight: 900; line-height: .88; letter-spacing: -.04em;
   margin: 0 0 18px -.03em; color: #2b2623;
@@ -2585,3 +2595,6 @@ img, video { -webkit-touch-callout: none; -webkit-user-drag: none; }
 html:not([data-theme="dark"]) .shot__body .shot__meta span:first-child,
 html:not([data-theme="dark"]) .shot__body .shot__cta,
 html:not([data-theme="dark"]) .shot__body .shot__roles-lbl { color: color-mix(in srgb, var(--accent) 46%, #2b2623); }
+
+/* dokunmatik ekranlarda (Poppins) soyadın harfleri birbirine ve üstteki "y" kuyruğuna değmesin */
+@media (pointer: coarse) { .hero__title .line--outline { letter-spacing: .005em; margin-top: .2em; } }
