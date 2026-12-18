@@ -1,0 +1,35 @@
+/* Telefonda geri hareketi / geri tuşu: açık pencere varsa siteden çıkmak yerine onu kapatır. */
+(() => {
+  const q = (s) => document.querySelector(s);
+  // En üstteki pencere önce yazılı: [açık mı?, kapatma düğmesi, kaç adım]
+  const layers = [
+    ["#sketchZoom", ".sketch-lens__x"],
+    ["#inspect", "[data-inspect-close]"],
+    ["#tkDeck", "#tkDeck [data-tk-close]"],
+    ["#ueDeck", "#ueDeck [data-tk-close]"],
+    ["#gpGallery", "[data-gp-close]"],
+    ["#projectModal", "[data-close-modal]"],
+  ];
+  const isOpen = (s) => !!q(s) && q(s).classList.contains("is-open");
+  const inProject = () => isOpen("#gpGallery") && !q("#gpGallery").classList.contains("is-folder"); // galeride 2. adım
+  const depth = () => layers.filter(([s]) => isOpen(s)).length + (inProject() ? 1 : 0);
+
+  let pushed = 0, ignore = false;
+  function sync() {
+    if (ignore) return;
+    const d = depth();
+    while (pushed < d) history.pushState({ layer: ++pushed }, "");
+    if (pushed > d) { const n = pushed - d; pushed = d; ignore = true; history.go(-n); } // çarpıyla kapatıldı
+  }
+  addEventListener("popstate", () => {
+    if (ignore) { ignore = false; sync(); return; }
+    if (!pushed) return;
+    pushed--;
+    const top = layers.find(([s]) => isOpen(s));
+    if (!top) return;
+    const btn = q(top[0] === "#gpGallery" && inProject() ? "[data-gp-back]" : top[1]);
+    if (btn) btn.click();
+  });
+  const watch = new MutationObserver(sync);
+  layers.forEach(([s]) => { if (q(s)) watch.observe(q(s), { attributes: true, attributeFilter: ["class"] }); });
+})();

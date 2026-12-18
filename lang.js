@@ -77,8 +77,10 @@
     "KONUM": "LOCATION",
     "İstanbul, TR": "Istanbul, TR",
     "İlham kaynaklarım": "My inspirations",
-    "Korku edebiyatı okumayı seviyorum, en çok Stephen King ve Lovecraft. Sinema en büyük tutkum. Oyunlarda çoğunlukla single player oyunları tercih ediyorum. Boş zamanlarımda Nomad Sculpt'ta \"body horror\" tarzında tasarımlar yapıyorum.":
-      "I love reading horror fiction, especially Stephen King and Lovecraft. Cinema is my greatest passion. In games, I mostly prefer single-player titles. In my free time, I make \"body horror\" style designs in Nomad Sculpt.",
+    "Sinema en büyük tutkum; sıkı bir Marvel hayranı olmam da buradan geliyor. Korku edebiyatına düşkünüm, özellikle Stephen King ve Lovecraft okumayı seviyorum. Oyunlarda ise çoğunlukla tek oyunculu hikâyeleri tercih ediyorum.":
+      "Cinema is my greatest passion, which is also why I'm a devoted Marvel fan. I love horror fiction, especially Stephen King and Lovecraft. In games, I mostly prefer single-player stories.",
+    "Boş zamanlarımda Procreate'te çizim yapıyor, Nomad Sculpt'ta body horror tarzında modeller üretiyorum. Çizim benim kaçış noktam; hem zihnimi hem de ruhumu dinlendiriyor.":
+      "In my free time I draw in Procreate and sculpt body horror models in Nomad Sculpt. Drawing is my escape; it rests both my mind and my soul.",
 
     /* ---- projeler ---- */
     "ÖNE ÇIKAN": "FEATURED",
@@ -256,6 +258,23 @@
     "Mecha Parça Kiti": "Mecha Parts Kit",
     "Modüler hard-surface parçalar, UDIM PBR dokularıyla.": "Modular hard-surface parts with UDIM PBR textures.",
     "YAKINDA": "SOON",
+    "KARALAMA": "DOODLE",
+    "ÇİZİM": "DRAWING",
+    "ESKİZ": "SKETCH",
+    "Karalama Sayfası": "Doodle Page",
+    "Çizim Çalışması": "Drawing Study",
+    "Eskiz Denemesi": "Sketch Test",
+    "Karalama": "Doodles",
+    "Aç ▸": "Open ▸",
+    "ESKİZ DEFTERİ": "SKETCHBOOK",
+    "Çizim": "Drawing",
+    "Önceki sayfa": "Previous page",
+    "Sonraki sayfa": "Next page",
+    "06 · ESKİZ DEFTERİ": "06 · SKETCHBOOK",
+    "Çizim ·": "Drawing ·",
+    "Hazırlanıyor": "In preparation",
+    "Karalamalarım ve bazı çizimlerim burada yer alacak.": "My doodles and some of my drawings will be here.",
+    "Eskiz Defteri": "Sketchbook",
     "ÇOK YAKINDA": "COMING SOON",
     "PROP PAKETİ": "PROP PACK",
     "Stilize Prop Seti": "Stylized Prop Set",
