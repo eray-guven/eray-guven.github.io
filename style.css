@@ -2667,3 +2667,11 @@ html:not([data-theme="dark"]) .shot__body .shot__roles-lbl { color: color-mix(in
 
 .sketch-stack > .store-item { padding-bottom: 30px; }
 .sketch-num { position: absolute; left: 40px; right: 16px; bottom: 9px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.store-item__foot[hidden] { display: none; } /* dolu sayfada "Yakında" görünmesin */
+.sketch-lens .store-item__art img { cursor: zoom-in; }
+#inspect.is-open { z-index: 1100; } /* büyük eskiz sayfasının da üstünde */
+
+/* Eskiz çizimleri doğrudan sayfaya yedirilir: kutu yok, beyaz zeminler kağıt rengine karışır */
+.sketch-stack .store-item__art:has(img), .sketch-lens .store-item__art:has(img) { background: none; clip-path: none; aspect-ratio: 1; }
+.sketch-stack .store-item__art img, .sketch-lens .store-item__art img { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 6px; }
+html:not([data-theme="dark"]) .sketch-stack .store-item__art img, html:not([data-theme="dark"]) .sketch-lens .store-item__art img { mix-blend-mode: multiply; }

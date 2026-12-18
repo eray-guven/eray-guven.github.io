@@ -3,8 +3,8 @@
   const q = (s) => document.querySelector(s);
   // En üstteki pencere önce yazılı: [açık mı?, kapatma düğmesi, kaç adım]
   const layers = [
-    ["#sketchZoom", ".sketch-lens__x"],
     ["#inspect", "[data-inspect-close]"],
+    ["#sketchZoom", ".sketch-lens__x"],
     ["#tkDeck", "#tkDeck [data-tk-close]"],
     ["#ueDeck", "#ueDeck [data-tk-close]"],
     ["#gpGallery", "[data-gp-close]"],

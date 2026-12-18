@@ -1,6 +1,17 @@
 /* ESKİZ DEFTERİ: yeni çizim eklemek için dosyayı eskizler/ klasörüne koyup aşağıya bir satır yazın.
    Örnek: { src: "eskizler/zombi-kafa.jpg", ad: "Zombi Kafa", tur: "KARALAMA" }, */
 const ESKIZLER = [
+  { src: "eskizler/portre.jpg?v=2", tur: "ÇİZİM" },
+  { src: "eskizler/goz.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/ucurum-yaratigi.jpg", tur: "KARALAMA" },
+  { src: "eskizler/dinozor.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/ejderha.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/timsah.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/orman-yaratigi.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/yaratik-eskizleri.jpg", tur: "KARALAMA" },
+  { src: "eskizler/fire-and-bone-poster.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/fire-and-bone-logo.jpg", tur: "KONSEPT" },
+  { src: "eskizler/mecha-konsept.jpg", tur: "KONSEPT" },
 ];
 
 (() => {
@@ -14,11 +25,16 @@ const ESKIZLER = [
     const art = card.querySelector(".store-item__art"), img = new Image();
     img.src = w.src; img.alt = w.ad || "Eskiz"; img.loading = "lazy"; img.draggable = false;
     art.replaceChildren(img);
-    card.querySelector(".store-item__cat").textContent = w.tur || "ÇİZİM";
+    card.querySelector(".store-item__cat").dataset.tur = w.tur || "ÇİZİM"; // yazısı aşağıda, seçili dile göre
     if (w.ad) { const t = document.createElement("h3"); t.textContent = w.ad; card.querySelector(".store-item__cat").after(t); } // adı varsa yazılır
     card.querySelector(".store-item__foot").hidden = true;
   });
   const cards = [...track.children], n = cards.length;
+  // bu yazılar sonradan eklendiği için dil değişimini kendimiz uygularız
+  const tr = (s) => (window.I18N ? window.I18N.T(s) : s);
+  const writeKinds = () => track.querySelectorAll("[data-tur]").forEach((el) => { el.textContent = tr(el.dataset.tur); });
+  writeKinds();
+  document.addEventListener("langchange", writeKinds);
   cards.forEach((c, i) => { // köşedeki küçük sayfa numarası
     const num = document.createElement("span");
     num.className = "sketch-num mono"; num.textContent = "— " + (i + 1) + " —";
@@ -112,22 +128,30 @@ const ESKIZLER = [
     el.addEventListener("pointerup", (e) => {
       if (downX === null) return;
       const dx = e.clientX - downX; downX = null;
-      if (Math.abs(dx) > 40) go(1); else tap();
+      if (Math.abs(dx) > 40) go(1); else tap(e.target);
     });
   }
   touch(track, openLens);
-  touch(lens, closeLens);
+  const inspecting = () => !!document.querySelector("#inspect.is-open");
+  touch(lens, (target) => {
+    const img = target.closest(".store-item__art img");
+    if (!img || !window.__openInspect) return closeLens();
+    window.__openInspect({ src: img.getAttribute("src"), alt: img.alt, title: tr("İNCELEYİCİ // ESKİZ"), label: tr("Eskiz inceleyici") });
+  });
+  // inceleyici kapanınca büyük sayfa açık: arka plan yine kaymasın
+  const box2 = document.getElementById("inspect");
+  if (box2) new MutationObserver(() => { if (!inspecting() && lens.classList.contains("is-open")) document.body.style.overflow = "hidden"; }).observe(box2, { attributes: true, attributeFilter: ["class"] });
   track.addEventListener("wheel", onWheel, { passive: false });
   lens.addEventListener("wheel", onWheel, { passive: false });
   lens.querySelector(".sketch-lens__x").addEventListener("click", closeLens);
   lens.querySelector(".store-nav--prev").addEventListener("click", () => go(-1));
   lens.querySelector(".store-nav--next").addEventListener("click", () => go(1));
   addEventListener("keydown", (e) => {
-    if (!lens.classList.contains("is-open")) return;
+    if (!lens.classList.contains("is-open") || inspecting()) return; // inceleyici açıkken tuşlar onun
     if (e.key === "Escape") closeLens();
     else if (e.key === "ArrowRight") go(1);
     else if (e.key === "ArrowLeft") go(-1);
-  });
+  }, true);
   addEventListener("resize", () => { if (lens.classList.contains("is-open")) fill(0); });
 
   box.querySelector(".store-nav--prev").addEventListener("click", () => go(-1));
