@@ -1228,8 +1228,8 @@
       desc: "Blender'da modellenip UCUPaint ile UDIM kanalları, kenar aşınma maskeleri ve özel uyarı çıkartmaları hazırlanan oyuna hazır mecha modeli.",
       img: "Mecha.png", fallback: "hero-robot.jpg", contain: true,
       specs: [
-        { k: "Yazılımlar", v: "Blender · UCUPaint · Illustrator" },
-        { k: "Shader", v: "UDIM PBR" }
+        { k: "Yazılımlar", v: "Yakında" } /* eskisi: Blender · UCUPaint · Illustrator */,
+        { k: "Shader", v: "Yakında" } /* eskisi: UDIM PBR */
       ],
       actions: [
         { label: "Büyüt & İncele ⤢", href: "#hero", primary: true, inspect: true },

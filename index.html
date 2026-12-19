@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Poppins:wght@900&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261219c">
+  <link rel="stylesheet" href="style.css?v=20261219i">
 </head>
 <body>
   <a class="skip" href="#work">Oyunlara ve işlere geç</a>
@@ -196,8 +196,11 @@
 
             <div class="about__text reveal">
               <p class="big">İlham kaynaklarım</p>
+              <!-- Açmak için: bu about__soon kutusunu kaldırıp içindeki iki paragrafı bırakın -->
+              <div class="about__soon"><div class="about__blur" aria-hidden="true">
               <p>Sinema en büyük tutkum; sıkı bir Marvel hayranı olmam da buradan geliyor. Korku edebiyatına düşkünüm, özellikle Stephen King ve Lovecraft okumayı seviyorum. Oyunlarda ise çoğunlukla tek oyunculu hikâyeleri tercih ediyorum.</p>
               <p>Boş zamanlarımda Procreate'te çizim yapıyor, Nomad Sculpt'ta body horror tarzında modeller üretiyorum. Çizim benim kaçış noktam; hem zihnimi hem de ruhumu dinlendiriyor.</p>
+              </div><span class="about__tag">Geliştirme aşamasında</span></div>
             </div>
           </div>
         </div>
@@ -233,7 +236,9 @@
           </article>
 
           <!-- 02 · MECHA ROBOT -->
-          <article class="shot shot--mecha reveal" data-project="mecha" style="--accent:#edc106">
+          <!-- Açmak için: is-soon sınıfını ve about__tag satırını silin, data-project="mecha" ekleyin -->
+          <article class="shot shot--mecha reveal is-soon" style="--accent:#edc106">
+            <span class="about__tag">Geliştirme aşamasında</span>
             <div class="shot__media">
               <img src="Mecha.png" alt="Bilim kurgu mecha robot" loading="lazy">
             </div>
@@ -978,9 +983,9 @@
   </div>
 
   <script src="durum.js"></script>
-  <script src="lang.js?v=20261218zg" defer></script>
-  <script src="main.js?v=20261218z" defer></script>
-  <script src="eskiz.js?v=20261219c" defer></script>
+  <script src="lang.js?v=20261219g" defer></script>
+  <script src="main.js?v=20261219d" defer></script>
+  <script src="eskiz.js?v=20261219h" defer></script>
   <script src="back.js?v=20261218zf" defer></script>
 </body>
 </html>

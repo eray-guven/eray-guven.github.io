@@ -258,6 +258,8 @@
     "Mecha Parça Kiti": "Mecha Parts Kit",
     "Modüler hard-surface parçalar, UDIM PBR dokularıyla.": "Modular hard-surface parts with UDIM PBR textures.",
     "YAKINDA": "SOON",
+    "Geliştirme aşamasında": "Work in progress",
+    "Yakında": "Soon",
     "Eskiz inceleyici": "Sketch inspector",
     "İNCELEYİCİ // ESKİZ": "INSPECTOR // SKETCH",
     "KONSEPT": "CONCEPT",

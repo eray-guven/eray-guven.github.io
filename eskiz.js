@@ -3,15 +3,15 @@
 const ESKIZLER = [
   { src: "eskizler/portre.jpg?v=2", tur: "ÇİZİM" },
   { src: "eskizler/goz.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/mecha-konsept.jpg", tur: "KONSEPT" },
   { src: "eskizler/ucurum-yaratigi.jpg", tur: "KARALAMA" },
   { src: "eskizler/dinozor.jpg", tur: "ÇİZİM" },
   { src: "eskizler/ejderha.jpg", tur: "ÇİZİM" },
   { src: "eskizler/timsah.jpg", tur: "ÇİZİM" },
   { src: "eskizler/orman-yaratigi.jpg", tur: "ÇİZİM" },
   { src: "eskizler/yaratik-eskizleri.jpg", tur: "KARALAMA" },
-  { src: "eskizler/fire-and-bone-poster.jpg", tur: "ÇİZİM" },
-  { src: "eskizler/fire-and-bone-logo.jpg", tur: "KONSEPT" },
-  { src: "eskizler/mecha-konsept.jpg", tur: "KONSEPT" },
+  { src: "eskizler/fire-and-bone-poster-bulanik.jpg", tur: "ÇİZİM" },
+  { src: "eskizler/fire-and-bone-logo-bulanik.jpg", tur: "KONSEPT" },
 ];
 
 (() => {
@@ -40,16 +40,17 @@ const ESKIZLER = [
     num.className = "sketch-num mono"; num.textContent = "— " + (i + 1) + " —";
     c.append(num);
   });
-  let at = 0, downX = null, wheelAt = 0;
+  let at = 0, downX = null;
 
   // Sayfalar üst üste: geçilenler sola uçar, sıradakiler altta hafif kaymış durur
-  function paint() {
+  function paint(animate = true) {
     cards.forEach((c, i) => {
       const d = i - at, gone = d < 0;
-      if (gone !== c.classList.contains("is-gone")) {
-        c.classList.toggle("is-gone", gone);
-        c.classList.toggle("is-back", !gone);
-      }
+      const changed = gone !== c.classList.contains("is-gone");
+      c.classList.toggle("is-gone", gone);
+      if (changed) c.classList.toggle("is-still", !animate); // animasyonsuz geçişte sayfalar topluca uçmasın
+      if (!animate) c.classList.remove("is-back");
+      else if (changed) c.classList.toggle("is-back", !gone);
       c.style.setProperty("--d", Math.min(Math.max(d, 0), 3));
       c.style.zIndex = n - i;
       c.classList.toggle("is-top", d === 0);
@@ -58,15 +59,27 @@ const ESKIZLER = [
     });
     no.textContent = (at + 1) + " / " + n;
   }
+  // Her geçiş bitmeden yenisi başlamaz: tekerlek hızlı çevrilse de sayfalar tek tek ilerler
   let busyUntil = 0;
   function go(step) {
-    if (performance.now() < busyUntil) return; // sayfalar geri dizilirken bekle
-    // son sayfadan sonra: sayfalar tek tek geri gelip üst üste konur (en alttaki önce)
-    const restack = step > 0 && at === n - 1;
-    cards.forEach((c, i) => { c.style.animationDelay = restack && i < n - 1 ? (n - 2 - i) * 0.11 + "s" : ""; });
-    if (restack) busyUntil = performance.now() + (n - 2) * 110 + 500;
+    if (performance.now() < busyUntil) return;
+    busyUntil = performance.now() + 600;
+    const last = cards[n - 1];
+    const toFirst = step > 0 && at === n - 1, toLast = step < 0 && at === 0;
     at = (at + step + n) % n;
-    paint();
+    if (toFirst) { // son sayfa da diğerleri gibi uçar, altında 1. sayfa hazır bekler
+      paint(false);
+      last.style.zIndex = n + 1;
+      last.classList.add("is-out");
+      setTimeout(() => { last.classList.remove("is-out"); last.style.zIndex = 1; }, 560);
+    } else if (toLast) { // son sayfa soldan gelip 1. sayfanın üstüne konur
+      last.classList.remove("is-off");
+      last.style.setProperty("--d", 0);
+      last.style.zIndex = n + 1;
+      last.classList.add("is-back");
+      setTimeout(() => { paint(false); }, 520);
+    } else paint();
+    no.textContent = (at + 1) + " / " + n;
     if (lens.classList.contains("is-open")) fill(step);
   }
 
@@ -86,7 +99,8 @@ const ESKIZLER = [
   }
   function fill(step) {
     const copy = cards[at].cloneNode(true);
-    copy.inert = false; copy.removeAttribute("style"); copy.classList.remove("is-back", "is-gone", "is-off");
+    copy.querySelectorAll("img").forEach((im) => { im.loading = "eager"; });
+    copy.inert = false; copy.removeAttribute("style"); copy.classList.remove("is-back", "is-gone", "is-off", "is-out");
     stage.style.width = cards[at].offsetWidth + "px";
     const old = step ? stage.lastElementChild : null; // en üstteki eski sayfa
     [...stage.children].forEach((c) => { if (c !== old) c.remove(); });
@@ -117,8 +131,7 @@ const ESKIZLER = [
   function onWheel(e) {
     if (e.ctrlKey) return; // tarayıcı yakınlaştırması
     e.preventDefault();
-    if (Math.abs(e.deltaY) < 8 || performance.now() - wheelAt < 450) return;
-    wheelAt = performance.now();
+    if (Math.abs(e.deltaY) < 8) return;
     go(e.deltaY > 0 ? 1 : -1);
   }
   // yana kaydır: sonraki sayfa · bas: büyüt / kapat

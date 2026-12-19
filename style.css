@@ -2675,3 +2675,11 @@ html:not([data-theme="dark"]) .shot__body .shot__roles-lbl { color: color-mix(in
 .sketch-stack .store-item__art:has(img), .sketch-lens .store-item__art:has(img) { background: none; clip-path: none; aspect-ratio: 1; }
 .sketch-stack .store-item__art img, .sketch-lens .store-item__art img { inset: 0; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 6px; }
 html:not([data-theme="dark"]) .sketch-stack .store-item__art img, html:not([data-theme="dark"]) .sketch-lens .store-item__art img { mix-blend-mode: multiply; }
+.sketch-stack > .is-out { animation: sketch-toss .55s ease-in forwards; }
+.sketch-stack > .is-gone.is-still { animation: none; }
+.about__soon { position: relative; }
+.about__blur { filter: blur(6px); opacity: .7; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.about__tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; padding: 10px 26px; background: rgba(43, 38, 35, .94); color: #fff4e6; font-family: var(--f-ui); font-weight: 800; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.shot.is-soon { position: relative; cursor: default; }
+.shot.is-soon > .shot__media, .shot.is-soon > .shot__body { filter: blur(8px); user-select: none; -webkit-user-select: none; pointer-events: none; }
+.shot.is-soon > .about__tag { z-index: 3; }
