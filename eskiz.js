@@ -60,8 +60,8 @@ const ESKIZLER = [
     no.textContent = (at + 1) + " / " + n;
   }
   // Sayfa çevirme sesi: üstteki SES düğmesi kapalıysa çalmaz. Daha kısık/yüksek için volume'u değiştirin (0 - 1)
-  const flip = new Audio("eskizler/sayfa.mp3");
-  flip.preload = "auto"; flip.volume = 0.6;
+  const flip = new Audio("eskizler/sayfa.mp3?v=2");
+  flip.preload = "auto"; flip.volume = 1;
   function flipSound() {
     if (window.__sfx && !window.__sfx.on) return;
     flip.currentTime = 0;
