@@ -2683,3 +2683,12 @@ html:not([data-theme="dark"]) .sketch-stack .store-item__art img, html:not([data
 .shot.is-soon { position: relative; cursor: default; }
 .shot.is-soon > .shot__media, .shot.is-soon > .shot__body { filter: blur(8px); user-select: none; -webkit-user-select: none; pointer-events: none; }
 .shot.is-soon > .about__tag { z-index: 3; }
+
+/* ---------- Masaüstünde site biraz daha uzaktan başlar (tarayıcı %80 gibi). Kapatmak için bu bloğu silin ----------
+   Fare efekti ve robot tuvalleri bilerek ölçeklenmez: fareyle aynı koordinatta kalmaları gerekir. */
+@media (min-width: 1100px) and (pointer: fine) {
+  body > .loader, body > .top, body > main, body > .timebar, body > .toast, body > .modal, body > .tk, body > .gp, body > .inspect, body > .sketch-lens { zoom: var(--page-zoom, .8); }
+}
+@media (min-width: 1100px) and (max-width: 1350px) and (pointer: fine) { :root { --page-zoom: .75; } }
+@media (min-width: 1700px) and (pointer: fine) { :root { --page-zoom: .9; } }
+@media (min-width: 1880px) and (pointer: fine) { :root { --page-zoom: 1; } }
