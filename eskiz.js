@@ -59,11 +59,20 @@ const ESKIZLER = [
     });
     no.textContent = (at + 1) + " / " + n;
   }
+  // Sayfa çevirme sesi: üstteki SES düğmesi kapalıysa çalmaz. Daha kısık/yüksek için volume'u değiştirin (0 - 1)
+  const flip = new Audio("eskizler/sayfa.mp3");
+  flip.preload = "auto"; flip.volume = 0.6;
+  function flipSound() {
+    if (window.__sfx && !window.__sfx.on) return;
+    flip.currentTime = 0;
+    flip.play().catch(() => {}); // ziyaretçi henüz hiçbir yere tıklamadıysa tarayıcı ses çalmaz
+  }
   // Her geçiş bitmeden yenisi başlamaz: tekerlek hızlı çevrilse de sayfalar tek tek ilerler
   let busyUntil = 0;
   function go(step) {
     if (performance.now() < busyUntil) return;
     busyUntil = performance.now() + 600;
+    flipSound();
     const last = cards[n - 1];
     const toFirst = step > 0 && at === n - 1, toLast = step < 0 && at === 0;
     at = (at + step + n) % n;

@@ -2415,7 +2415,7 @@
   /* Arayüz sesleri: tek yerden, tıklanan/üstüne gelinen öğeye göre seçilir.
      Kendi sesi olan öğeler (Scrappy, SES düğmesi) burada atlanır. */
   (() => {
-    const SKIP = "#soundToggle, #spiderToggle, .spider-fx";
+    const SKIP = "#soundToggle, #spiderToggle, .spider-fx, #sketchBox .store-nav, .sketch-lens .store-nav"; // defter okları: sayfa sesi eskiz.js'te
     const RULES = [ // ilk eşleşen kural kazanır
       ["close", "[data-gp-close], [data-tk-close], [data-close-modal], .inspect [data-inspect-close], .modal__backdrop"],
       ["slide", "[data-tk-step], [data-gp-step], .tk__dot, .gp__thumb, [data-gp-back], .tk-compare__range"],
