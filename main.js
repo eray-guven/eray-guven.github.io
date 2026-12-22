@@ -104,10 +104,11 @@
       }
       ld.prepend(svg);
     })();
-    const t0 = performance.now(), dur = 2300, WAIT = 0.24;
+    let t0 = 0; const dur = 2300, WAIT = 0.24; // t0: ilk kare çizilince başlar (sayfa betiği çalışırken donan süre yükleme çubuğundan sayılmasın)
     // yavaş başlayıp hızlanan yükseliş (%80'de biraz yukarı taşar), sonra yerine oturur
     const ease = (x) => x < 0.8 ? 1.04 * (0.5 - 0.5 * Math.cos(Math.PI * x / 0.8)) : 1.04 - 0.04 * ((x - 0.8) / 0.2);
     const tick = (t) => {
+      if (!t0) t0 = t;
       const p = clamp((t - t0) / dur, 0, 1), e = ease(clamp((p - WAIT) / (1 - WAIT), 0, 1));
       if (lf) lf.textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
       if (lb) lb.style.setProperty("--lp", p.toFixed(4)); // dış çizgi (ve ucundaki nokta) saat yönünde dolar
@@ -944,7 +945,7 @@
 
     if (slot === "hellhound") {
       viewport.innerHTML = `
-        <iframe id="hellhoundFrame" src="hellhound.html" title="HELLHOUND Oyunu" allow="autoplay" allowfullscreen></iframe>
+        <iframe id="hellhoundFrame" src="hellhound.html" loading="lazy" title="HELLHOUND Oyunu" allow="autoplay" allowfullscreen></iframe>
         <div id="hellhoundFocusLock" style="position:absolute; inset:0; background:rgba(28,26,25,0.72); backdrop-filter:blur(3px); display:grid; place-items:center; text-align:center; padding:24px; z-index:4;">
           <div>
             <span class="mono" data-hh="kicker" style="color:var(--sel); display:block; margin-bottom:6px;">BULMACA OYUNU · 20 SEVİYE</span>
@@ -2233,8 +2234,11 @@
         vias.filter(([vx]) => vx > 4 && vx < W - 4).map(([vx, vy]) => `<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="2.4"/>`).join("");
     }
 
-    let raf = 0, lastSize = "";
+    // Devre arka planı açılış ekranı bittikten sonra çizilir: yükleme animasyonu takılmasın
+    let raf = 0, lastSize = "", ready = false;
+    onReady.push(() => setTimeout(() => { ready = true; schedule(); }, 750));
     const schedule = () => {
+      if (!ready) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const size = main.clientWidth + "x" + main.scrollHeight + "x" + hero.offsetHeight;
@@ -2565,7 +2569,20 @@
 
     // İmleç ekran koordinatında saklanır; her karede sayfa koordinatına çevrilir
     addEventListener("pointermove", (e) => { pointer.cx = e.clientX; pointer.cy = e.clientY; pointer.fine = e.pointerType === "mouse"; }, { passive: true });
+    // Çift dokunma (parmak / Apple Pencil / kalem): boş yere → Scrappy koşar · Scrappy'ye → görev menüsü
+    let lastDouble = 0, lastType = "mouse";
+    function doubleTap(cx, cy, target) {
+      if (performance.now() - lastDouble < 600) return true; // aynı çift dokunma iki yoldan gelirse bir kez işle
+      lastDouble = performance.now();
+      if (hit(cx + scrollX, cy + scrollY, 38)) { swallowClick = lastDouble; if (SCRAPPY_TASKS) openTaskMenu(); return true; }
+      // bağlantı, düğme, form, video ve oyun alanındaki çift dokunmalara karışma
+      if (target.closest && !target.closest("a, button, input, textarea, select, label, iframe, video, [contenteditable], .game-stage__viewport, .tk, .gp, .modal")) summon(cx, cy);
+      return true;
+    }
+    // bazı tarayıcılar (iPad Safari, kalem) ikinci pointerdown yerine yalnızca dblclick gönderir: yedek yol
+    addEventListener("dblclick", (e) => { if (sp.enabled && lastType !== "mouse") doubleTap(e.clientX, e.clientY, e.target); }, true);
     addEventListener("pointerdown", (e) => {
+      lastType = e.pointerType;
       if (e.button !== 0) return; // tepkiler yalnızca sol tıkla; sağ tık sadece çağırır
       if (e.target.closest && e.target.closest(".scrappy-menu")) return; // görev menüsüne tıklamak robota dokunmak sayılmasın
       const px = e.clientX + scrollX, py = e.clientY + scrollY;
@@ -2573,14 +2590,9 @@
       //  - boş bir yere çift dokun → Scrappy oraya koşar · Scrappy'ye çift dokun → görev menüsü
       if (e.pointerType !== "mouse" && sp.enabled) {
         const now = performance.now();
-        const dbl = lastTap && now - lastTap.t < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 36;
+        const dbl = lastTap && now - lastTap.t < 480 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 64; // kalemle/parmakla çift dokunma payı geniş
         lastTap = dbl ? null : { t: now, x: e.clientX, y: e.clientY };
-        if (dbl) {
-          if (hit(px, py, 38)) { swallowClick = now; if (SCRAPPY_TASKS) openTaskMenu(); return; }
-          // bağlantı, düğme, form, video ve oyun alanındaki çift dokunmalara karışma
-          if (!e.target.closest("a, button, input, textarea, select, label, iframe, video, [contenteditable], .game-stage__viewport, .tk, .gp, .modal")) summon(e.clientX, e.clientY);
-          return;
-        }
+        if (dbl && doubleTap(e.clientX, e.clientY, e.target)) return;
       }
       if (!sp.enabled || !hit(px, py, 38)) return;
       swallowClick = performance.now();
@@ -3228,12 +3240,16 @@
       ctx.restore();
     }
 
-    let prev = 0;
+    let prev = 0, cleared = false;
     function frame(now) {
       const dt = Math.min(0.05, (now - (prev || now)) / 1000);
       prev = now;
       pointer.x = pointer.cx + scrollX; pointer.y = pointer.cy + scrollY; // imleç → sayfa koordinatı
       update(dt);
+      // Scrappy yokken ve ekranda iz/efekt kalmadıysa tuvali bir kez temizleyip çizimi atla (boşuna iş yapmasın)
+      const idle = sp.mode === "away" && !prints.length && !pings.length && !particles.length;
+      if (idle && cleared) { requestAnimationFrame(frame); return; }
+      cleared = idle;
       // tuvalin sayfadaki üst kenarı (sayfa sonunu uzatmasın diye gövde yüksekliğiyle sınırlı)
       const oy = touch ? clamp(scrollY - PAD, 0, Math.max(0, document.body.offsetHeight - H - 2 * PAD)) : scrollY;
       if (touch) cvs.style.top = oy + "px";

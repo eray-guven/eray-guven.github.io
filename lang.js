@@ -86,8 +86,8 @@
     "ÖNE ÇIKAN": "FEATURED",
     "01 · 3D KISA ANİMASYON": "01 · 3D SHORT ANIMATION",
     "Bitirme Filmi ·": "Graduation Film ·",
-    "Animasyon bölümü bitirme projemiz olan 3D kısa film. Ekibi yönettim; senaryodan müziğe filmin pek çok aşamasında çalıştım.":
-      "A 3D short film made as our graduation project in the Animation department. I led the team and worked on many stages of the film, from the script to the music.",
+    "Animasyon bölümü bitirme projemiz olan 3D kısa film. Ekip yönetimi dahil, senaryodan müziğe filmin pek çok aşamasında yer aldım.":
+      "A 3D short film made as our graduation project in the Animation department. I took part in many stages of the film, from the script to the music, including team management.",
     "DAHİL OLDUĞUM BAŞLIKLAR": "WHAT I WORKED ON",
     "Rig": "Rigging",
     "Karakter Modelleme": "Character Modeling",
@@ -265,6 +265,8 @@
     "KONSEPT": "CONCEPT",
     "KARALAMA": "DOODLE",
     "ÇİZİM": "DRAWING",
+    "RENK DENEMESİ": "COLOR STUDY",
+    "Renk": "Color",
     "ESKİZ": "SKETCH",
     "Karalama Sayfası": "Doodle Page",
     "Çizim Çalışması": "Drawing Study",

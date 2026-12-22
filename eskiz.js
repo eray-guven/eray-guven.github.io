@@ -1,7 +1,9 @@
 /* ESKİZ DEFTERİ: yeni çizim eklemek için dosyayı eskizler/ klasörüne koyup aşağıya bir satır yazın.
    Örnek: { src: "eskizler/zombi-kafa.jpg", ad: "Zombi Kafa", tur: "KARALAMA" }, */
 const ESKIZLER = [
-  { src: "eskizler/portre.jpg?v=2", tur: "ÇİZİM" },
+  // Etkileşimli sayfa: noktalara dokununca aynı portre farklı renklerle belirir (renkler = noktaların rengi)
+  { renkler: ["eskizler/portre-renk-7.jpg", "eskizler/portre-renk-8.jpg", "eskizler/portre-renk-6.jpg"],
+    nokta: [["#4c6e5e", "#beaf8e"], ["#c63836", "#cab393"], ["#9b9b9b", "#799394"]], tur: "RENK DENEMESİ" },
   { src: "eskizler/goz.jpg", tur: "ÇİZİM" },
   { src: "eskizler/mecha-konsept.jpg", tur: "KONSEPT" },
   { src: "eskizler/ucurum-yaratigi.jpg", tur: "KARALAMA" },
@@ -18,13 +20,23 @@ const ESKIZLER = [
   const box = document.getElementById("sketchBox");
   if (!box) return;
   const track = box.querySelector(".sketch-stack"), no = box.querySelector(".sketch-no");
+  let renkSayfa = null, renkN = 0, renkAt = 0, renkOto = null;
   // Çizimler 1. sayfadan başlayarak yerleşir; boş kalan sayfalarda "Yakında" görünümü durur
   ESKIZLER.forEach((w, i) => {
     let card = track.children[i];
     if (!card) { card = track.lastElementChild.cloneNode(true); track.append(card); }
-    const art = card.querySelector(".store-item__art"), img = new Image();
-    img.src = w.src; img.alt = w.ad || "Eskiz"; img.loading = "lazy"; img.draggable = false;
-    art.replaceChildren(img);
+    const art = card.querySelector(".store-item__art");
+    if (w.renkler) { // renk denemesi sayfası: üst üste resimler + renk noktaları
+      const imgs = w.renkler.map((s, k) => { const im = new Image(); im.src = s; im.alt = "Portre, renk denemesi " + (k + 1); im.loading = "lazy"; im.draggable = false; im.className = "renk-img" + (k === 0 ? " is-on" : ""); return im; });
+      const dots = document.createElement("div"); dots.className = "sketch-dots"; dots.setAttribute("role", "group");
+      w.nokta.forEach((c, k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.style.setProperty("--c", c[0]); b.style.setProperty("--c2", c[1]); b.className = k === 0 ? "is-on" : ""; b.setAttribute("aria-label", "Renk " + (k + 1)); dots.append(b); });
+      art.replaceChildren(...imgs, dots); // noktalar resmin altında, ortada (resim noktalara yer bırakmak için biraz küçülür)
+      renkSayfa = card; renkN = imgs.length;
+    } else {
+      const img = new Image();
+      img.src = w.src; img.alt = w.ad || "Eskiz"; img.loading = "lazy"; img.draggable = false;
+      art.replaceChildren(img);
+    }
     card.querySelector(".store-item__cat").dataset.tur = w.tur || "ÇİZİM"; // yazısı aşağıda, seçili dile göre
     if (w.ad) { const t = document.createElement("h3"); t.textContent = w.ad; card.querySelector(".store-item__cat").after(t); } // adı varsa yazılır
     card.querySelector(".store-item__foot").hidden = true;
@@ -41,6 +53,30 @@ const ESKIZLER = [
     c.append(num);
   });
   let at = 0, downX = null;
+
+  // Renk denemesi: seçili renk hem defterdeki sayfada hem büyütülmüş kopyada gösterilir
+  function renkGoster(k) {
+    renkAt = k;
+    [track, lens.querySelector(".sketch-stack")].forEach((root) => {
+      root.querySelectorAll(".renk-img").forEach((im, i) => im.classList.toggle("is-on", i === k));
+      root.querySelectorAll(".sketch-dots button").forEach((b, i) => b.classList.toggle("is-on", i === k));
+    });
+  }
+  function renkTikla(e) {
+    const b = e.target.closest(".sketch-dots button");
+    if (!b) return;
+    clearInterval(renkOto); renkOto = null; // seçim yapılınca kendiliğinden dönme durur
+    renkGoster(Number(b.dataset.k));
+  }
+  if (renkSayfa) {
+    // sayfa önde ve ekranda iken renkler yavaşça kendiliğinden döner (hareketi azalt ayarında dönmez)
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) renkOto = setInterval(() => {
+      if (document.hidden || !renkSayfa.classList.contains("is-top")) return;
+      const r = renkSayfa.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      renkGoster((renkAt + 1) % renkN);
+    }, 2200);
+  }
 
   // Sayfalar üst üste: geçilenler sola uçar, sıradakiler altta hafif kaymış durur
   function paint(animate = true) {
@@ -150,7 +186,7 @@ const ESKIZLER = [
     el.addEventListener("pointerup", (e) => {
       if (downX === null) return;
       const dx = e.clientX - downX; downX = null;
-      if (Math.abs(dx) > 40) go(1); else tap(e.target);
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else tap(e.target); // sola kaydır: sonraki · sağa kaydır: önceki
     });
   }
   touch(track, openLens);
@@ -163,6 +199,8 @@ const ESKIZLER = [
   // inceleyici kapanınca büyük sayfa açık: arka plan yine kaymasın
   const box2 = document.getElementById("inspect");
   if (box2) new MutationObserver(() => { if (!inspecting() && lens.classList.contains("is-open")) document.body.style.overflow = "hidden"; }).observe(box2, { attributes: true, attributeFilter: ["class"] });
+  track.addEventListener("click", renkTikla);
+  lens.addEventListener("click", renkTikla);
   track.addEventListener("wheel", onWheel, { passive: false });
   lens.addEventListener("wheel", onWheel, { passive: false });
   lens.querySelector(".sketch-lens__x").addEventListener("click", closeLens);

@@ -23,12 +23,26 @@
   }
   addEventListener("popstate", () => {
     if (ignore) { ignore = false; sync(); return; }
-    if (!pushed) return;
+    if (!pushed) { // pencere yok: menüden gidilen bir bölüm varsa önceki konuma dön, yoksa tarayıcı normal davranır (siteden çıkar)
+      if (navY.length) scrollTo({ top: navY.pop(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      return;
+    }
     pushed--;
     const top = layers.find(([s]) => isOpen(s));
     if (!top) return;
     const btn = q(top[0] === "#gpGallery" && inProject() ? "[data-gp-back]" : top[1]);
     if (btn) btn.click();
+  });
+  // Menü / bağlantıyla başka bölüme gidilince eski konum kaydedilir; geri hareketi o konuma döndürür
+  const navY = [];
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || !e.isTrusted || a.getAttribute("href").length < 2 || pushed) return;
+    const id = a.getAttribute("href").slice(1), t = document.getElementById(id);
+    if (!t || Math.abs(t.getBoundingClientRect().top - 12) < 80) return; // zaten orada
+    if (navY.length >= 20) { navY.shift(); }
+    navY.push(scrollY);
+    history.pushState({ nav: navY.length }, "");
   });
   const watch = new MutationObserver(sync);
   layers.forEach(([s]) => { if (q(s)) watch.observe(q(s), { attributes: true, attributeFilter: ["class"] }); });
