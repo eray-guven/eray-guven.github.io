@@ -1,3 +1,5 @@
+/* Orbitron Black'te Ş ş İ Ğ ğ yok: ayni fontun S, I, G harflerine cengel/nokta/breve eklenerek uretilen 1 KB'lik yama (OFL lisansi) */
+@font-face { font-family: "Orbitron TR"; font-weight: 900; font-style: normal; font-display: swap; src: url("orbitron-tr.woff?v=2") format("woff"); unicode-range: U+011E-011F, U+0130, U+015E-015F; }
 /* ==========================================================================
    ERAY GÜVEN · Cream & Peach-Coral Gradient Theme
    ========================================================================== */
@@ -30,7 +32,7 @@
   /* küçük etiketler (STATS, SINIF, tarih, künye…): eskiden kod fontuydu (Consolas), artık oyun arayüzü tarzı dar font.
      Eskiye dönmek için: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace */
   --f-mono: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-tech: "Orbitron", "Orbitron Black", var(--f-display); /* bölüm başlıkları */
+  --f-tech: "Orbitron TR", "Orbitron", "Oxanium", "Orbitron Black", var(--f-display); /* bölüm başlıkları */
   --f-ui: "Barlow Condensed", "Arial Narrow", var(--f-display); /* üst menü: oyun arayüzü tarzı dar, büyük harf */
 
   --wrap: 1240px;
@@ -1038,7 +1040,9 @@ html[data-theme="dark"] .sec-head.in h2:hover .echo--1 { opacity: 0; }
 .shot--feature .shot__media::after { background: linear-gradient(to left, var(--panel) 0%, transparent 28%); }
 .shot--feature .shot__body { flex: 1; padding: clamp(22px, 3vw, 36px); justify-content: center; }
 .shot--feature h3 { font-family: var(--f-tech); font-weight: 900; font-size: clamp(28px, 3.2vw, 44px); letter-spacing: .02em; text-transform: uppercase;
-  background: linear-gradient(100deg, var(--coral-mid), var(--key)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  background: linear-gradient(100deg, var(--coral-mid), var(--key)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* Türkçe noktalı/çengelli harfler (İ, Ü, Ş) alt-üst satırlara değmesin ve üstte kesilmesin */
+  line-height: 1.32; padding-top: .12em; margin-top: -.12em; }
 .shot--feature .shot__body > p:not(.shot__kind) { font-size: 16px; }
 .shot--feature .tags { margin-top: 14px; }
 /* ters yönlü öne çıkan kart: görsel sağda */

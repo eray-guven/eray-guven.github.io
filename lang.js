@@ -595,6 +595,8 @@
 
   /* İçinde etiket (<b>, <br>…) olan metinler: HTML'de data-i18n="anahtar" */
   const EN_HTML = {
+    "ue.card": "Abandoned Sci-Fi Research Base",
+    "ue.cover": "<span class=\"tk-cover__pre\">Abandoned</span>Sci&#8209;Fi Research Base",
     "play.lede": "Play <b>HELLHOUND</b> right in your browser, watch the trailers for <b>Martı Kaptan</b> and <b>Sanal Hatıra</b>, and check out the games on itch.io.",
     "store.lede": "Ready-made 3D assets I create, for your game and animation projects. I'll be sharing <b>free models</b> here; the paid ones are on my ArtStation page.",
     "ue.mood": "Visual direction gathered under three headings: abandoned modular bases for the <b>asset</b> language, a <b>landmark</b> readable from afar, and the warm, dusty golden tones of the film <b>Riddick 3</b> for the sky.",
