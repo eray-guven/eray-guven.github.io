@@ -2421,9 +2421,9 @@
   (() => {
     const SKIP = "#soundToggle, #spiderToggle, .spider-fx, #sketchBox .store-nav, .sketch-lens .store-nav"; // defter okları: sayfa sesi eskiz.js'te
     const RULES = [ // ilk eşleşen kural kazanır
-      ["close", "[data-gp-close], [data-tk-close], [data-close-modal], .inspect [data-inspect-close], .modal__backdrop"],
+      ["close", "[data-gp-close], [data-alf-close], [data-tk-close], [data-close-modal], .inspect [data-inspect-close], .modal__backdrop"],
       ["slide", "[data-tk-step], [data-gp-step], .tk__dot, .gp__thumb, [data-gp-back], .tk-compare__range"],
-      ["open",  "[data-deck-open], [data-gp-open], [data-project-open], [data-project], .gpf, [data-logo-inspect], .brand__logo"],
+      ["open",  "[data-alf-open], [data-deck-open], [data-gp-open], [data-project-open], [data-project], .gpf, [data-logo-inspect], .brand__logo"],
       ["select", ".tl, .tb-strip"],
       ["nav",   ".nav a, a[href^='#']"],
       ["click", "a, button, [role='button'], summary, label[for]"],
@@ -3293,7 +3293,7 @@
 
     const SEC = { 1: "about", 2: "work", 3: "play-stage", 4: "dopesheet", 5: "skills", 6: "store", 7: "contact" };
     const need = {
-      2: () => $$("#work [data-deck-open], #work [data-project], #work [data-gp-open]").length,
+      2: () => $$("#work [data-deck-open], #work [data-project], #work [data-gp-open], #work [data-alf-open]").length,
       3: () => $$("#play-stage [data-game]").length,
       4: () => $$("#dopesheet .track__head").length,
       5: () => $$("#studio .ss-tile").length,
@@ -3378,8 +3378,8 @@
       if (!e.isTrusted || !e.target.closest) return;
       const t = e.target;
       let m;
-      if ((m = t.closest("#work [data-deck-open], #work [data-project], #work [data-gp-open]")))
-        mark(2, m.dataset.deckOpen || m.dataset.project || "gp");
+      if ((m = t.closest("#work [data-deck-open], #work [data-project], #work [data-gp-open], #work [data-alf-open]")))
+        mark(2, m.dataset.deckOpen || m.dataset.project || ("alfOpen" in m.dataset ? "alf" : "gp"));
       else if ((m = t.closest("#play-stage [data-game]"))) mark(3, m.dataset.game);
       else if ((m = t.closest("#dopesheet .track__head"))) mark(4, String($$("#dopesheet .track__head").indexOf(m)));
     }, { capture: true });

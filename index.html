@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Oxanium:wght@800&family=Poppins:wght@900&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261223e">
+  <link rel="stylesheet" href="style.css?v=20261224t">
 </head>
 <body>
   <a class="skip" href="#work">Oyunlara ve işlere geç</a>
@@ -236,11 +236,11 @@
           </article>
 
           <!-- 02 · MECHA ROBOT -->
-          <!-- Açmak için: is-soon sınıfını ve about__tag satırını silin, data-project="mecha" ekleyin -->
-          <article class="shot shot--mecha reveal is-soon" style="--accent:#edc106">
-            <span class="about__tag">Geliştirme aşamasında</span>
+          <!-- Yapım aşamasında: tıklanmaz. Proje bitince GELİŞTİRİLİYOR rozetini ve is-wip sınıfını silip data-project="mecha" ekleyin -->
+          <article class="shot shot--mecha reveal is-wip" style="--accent:#edc106">
             <div class="shot__media">
               <img src="Mecha.png" alt="Bilim kurgu mecha robot" loading="lazy">
+              <span class="shot__badge">GELİŞTİRİLİYOR</span>
             </div>
             <div class="shot__body">
               <div class="shot__meta"><span>02 · 3D MODEL</span><span>2026</span></div>
@@ -304,6 +304,22 @@
               <p class="shot__kind">Dijital Oyun Tasarımı · <b>Yapım Aşamasında</b></p>
               <p>Dijital Oyun Tasarımı kapsamında geliştirdiğim ilk kutu oyunu. Proje tamamlandığında ayrıntılarıyla burada yer alacak.</p>
               <ul class="tags"><li>Kutu Oyunu</li><li>Oyun Tasarımı</li></ul>
+            </div>
+          </article>
+
+          <!-- 06 · ALFABE: tıklayınca #alfabe penceresi açılır (yazma alanı + tasarım aşamaları, alfabe.js) -->
+          <article class="shot shot--alf reveal" data-alf-open style="--accent:#f0535a">
+            <div class="shot__media alf-art" aria-hidden="true">
+              <img src="alfabe/harf/e.webp" alt="" loading="lazy"><img src="alfabe/harf/r.webp" alt="" loading="lazy"><img src="alfabe/harf/a.webp" alt="" loading="lazy"><img src="alfabe/harf/y.webp" alt="" loading="lazy">
+            </div>
+            <div class="shot__body">
+              <div class="shot__meta"><span>06 · HARF TASARIMI</span><span>2025</span></div>
+              <h3>Alfabe Tasarımı</h3>
+              <p class="shot__kind">26 Harf · <b>Tasarım Süreci</b></p>
+              <p>Dişli, vida ve kablolardan oluşan alfabem. İsmini benim harflerimle yazabilirsin.</p>
+              <div class="shot__stores">
+                <button class="shot__cta" type="button">Yazmayı dene →</button>
+              </div>
             </div>
           </article>
         </div>
@@ -938,6 +954,37 @@
     <div class="tk__dots" role="tablist" aria-label="Slaytlar"></div>
   </div>
 
+  <!-- ░░ ALFABE PENCERESİ ░░ içerik alfabe.js dosyasından gelir -->
+  <div class="gp alf" id="alfabe" tabindex="-1" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Alfabe Tasarımı">
+    <div class="gp__bar">
+      <div class="alf-tabs">
+        <button class="chip is-on" type="button" data-alf-tab="yaz" aria-pressed="true">YAZ</button>
+        <button class="chip" type="button" data-alf-tab="surec" aria-pressed="false">SÜREÇ</button>
+        <span class="gp__title mono">ALFABE TASARIMI</span>
+      </div>
+      <button class="chip is-on" type="button" data-alf-close aria-label="Kapat">ESC ✕</button>
+    </div>
+    <div class="alf-play" data-alf-pane="yaz">
+      <div class="alf-stage" data-renk="mercan">
+        <span class="alf-count mono" aria-hidden="true"></span>
+        <p class="alf-hint" hidden>İsmini yazmaya başla</p>
+        <div class="alf-line" role="img" aria-live="polite"></div>
+      </div>
+      <div class="alf-inks" role="group" aria-label="Renk seçimi">
+                  <button class="alf-ink is-on" type="button" data-renk="mercan" style="--c:#f0535a;--c2:#fff" aria-label="Beyaz harf, mercan zemin" aria-pressed="true"></button>
+                  <button class="alf-ink" type="button" data-renk="gri" style="--c:#666;--c2:#fff" aria-label="Beyaz harf, gri zemin" aria-pressed="false"></button>
+                  <button class="alf-ink" type="button" data-renk="kirmizi" style="--c:#d6c4b2;--c2:#b92025" aria-label="Kırmızı harf, açık zemin" aria-pressed="false"></button>
+                </div>
+      <div class="alf-keys"></div>
+      <p class="alf-tip">Kendi klavyenle de yazabilirsin.</p>
+    </div>
+    <div class="alf-proc" data-alf-pane="surec" hidden>
+      <div class="alf-weeks" role="group" aria-label="Tasarım aşamaları"></div>
+      <div class="alf-shots"></div>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="alfKirmizi" color-interpolation-filters="sRGB"><feColorMatrix values=".725 0 0 0 0  0 .125 0 0 0  0 0 .145 0 0  0 0 0 1 0"/></filter></svg>
+  </div>
+
   <!-- ░░ GREASE PENCIL GALERİSİ ░░ -->
   <div class="gp" id="gpGallery" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Grease Pencil galerisi">
     <div class="gp__bar">
@@ -983,9 +1030,10 @@
   </div>
 
   <script src="durum.js"></script>
-  <script src="lang.js?v=20261223d" defer></script>
-  <script src="main.js?v=20261222e" defer></script>
-  <script src="eskiz.js?v=20261222j" defer></script>
-  <script src="back.js?v=20261222b" defer></script>
+  <script src="lang.js?v=20261224u" defer></script>
+  <script src="main.js?v=20261224c" defer></script>
+  <script src="eskiz.js?v=20261224w" defer></script>
+  <script src="alfabe.js?v=20261224t" defer></script>
+  <script src="back.js?v=20261224c" defer></script>
 </body>
 </html>

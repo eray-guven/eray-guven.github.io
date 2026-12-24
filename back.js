@@ -8,6 +8,7 @@
     ["#tkDeck", "#tkDeck [data-tk-close]"],
     ["#ueDeck", "#ueDeck [data-tk-close]"],
     ["#gpGallery", "[data-gp-close]"],
+    ["#alfabe", "[data-alf-close]"],
     ["#projectModal", "[data-close-modal]"],
   ];
   const isOpen = (s) => !!q(s) && q(s).classList.contains("is-open");
