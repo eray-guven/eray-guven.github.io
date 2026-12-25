@@ -2639,10 +2639,14 @@
       if (target.closest && !target.closest("a, button, input, textarea, select, label, iframe, video, [contenteditable], .game-stage__viewport, .tk, .gp, .modal")) summon(cx, cy);
       return true;
     }
+    // Üstte bir pencere açıkken (inceleyici, proje galerisi, sunum, alfabe, eskiz büyüteci…) Scrappy
+    // tıklama / çift tıklama / sağ tık / imlece bakma tepkisi vermez, yalnızca arkada gezer.
+    const ustEkran = () => !!document.querySelector(".inspect.is-open, .gp.is-open, .tk.is-open, .modal.is-open, .sketch-lens.is-open");
     // bazı tarayıcılar (iPad Safari, kalem) ikinci pointerdown yerine yalnızca dblclick gönderir: yedek yol
-    addEventListener("dblclick", (e) => { if (sp.enabled && lastType !== "mouse") doubleTap(e.clientX, e.clientY, e.target); }, true);
+    addEventListener("dblclick", (e) => { if (ustEkran()) return; if (sp.enabled && lastType !== "mouse") doubleTap(e.clientX, e.clientY, e.target); }, true);
     addEventListener("pointerdown", (e) => {
       lastType = e.pointerType;
+      if (ustEkran()) { lastTap = null; return; }
       if (e.button !== 0) return; // tepkiler yalnızca sol tıkla; sağ tık sadece çağırır
       if (e.target.closest && e.target.closest(".scrappy-menu")) return; // görev menüsüne tıklamak robota dokunmak sayılmasın
       const px = e.clientX + scrollX, py = e.clientY + scrollY;
@@ -2737,7 +2741,7 @@
     // seçili metinde tarayıcının normal sağ tık menüsü korunur.
     const pings = [];
     addEventListener("contextmenu", (e) => {
-      if (!sp.enabled) return;
+      if (!sp.enabled || ustEkran()) return;
       if (e.target.closest && e.target.closest("a, img, input, textarea, select, iframe, video, [contenteditable]")) return;
       if (String(getSelection && getSelection()).trim()) return;
       e.preventDefault();
@@ -3305,6 +3309,7 @@
       const dt = Math.min(0.05, (now - (prev || now)) / 1000);
       prev = now;
       pointer.x = pointer.cx + scrollX; pointer.y = pointer.cy + scrollY; // imleç → sayfa koordinatı
+      if (ustEkran()) { pointer.x = -9999; pointer.y = -9999; } // pencere açıkken imlece bakmaz / kaçmaz
       update(dt);
       // Scrappy yokken ve ekranda iz/efekt kalmadıysa tuvali bir kez temizleyip çizimi atla (boşuna iş yapmasın)
       const idle = sp.mode === "away" && !prints.length && !pings.length && !particles.length;
