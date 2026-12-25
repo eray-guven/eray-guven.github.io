@@ -32,6 +32,8 @@
     const top = layers.find(([s]) => isOpen(s));
     if (!top) return;
     const btn = q(top[0] === "#gpGallery" && inProject() ? "[data-gp-back]" : top[1]);
+    // ESC ile kapatırken çıkan "kapanma" sesi geri hareketinde de çalsın (programla tıklama sessizdir)
+    if (window.__sfx) window.__sfx.play("close");
     if (btn) btn.click();
   });
   // Menü / bağlantıyla başka bölüme gidilince eski konum kaydedilir; geri hareketi o konuma döndürür

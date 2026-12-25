@@ -35,8 +35,10 @@
   const loader = $("#loader");
   const onReady = [];
 
+  let loaderDone = false;
   function finishLoader() {
-    if (!loader) return;
+    if (!loader || loaderDone) return;
+    loaderDone = true;
     loader.classList.add("is-done");
     setTimeout(() => loader.remove(), 800);
     onReady.forEach((fn) => fn());
@@ -107,9 +109,13 @@
     let t0 = 0; const dur = 2300, WAIT = 0.24; // t0: ilk kare çizilince başlar (sayfa betiği çalışırken donan süre yükleme çubuğundan sayılmasın)
     // yavaş başlayıp hızlanan yükseliş (%80'de biraz yukarı taşar), sonra yerine oturur
     const ease = (x) => x < 0.8 ? 1.04 * (0.5 - 0.5 * Math.cos(Math.PI * x / 0.8)) : 1.04 - 0.04 * ((x - 0.8) / 0.2);
+    // İlerleme kare kare birikir; tek karede en fazla 34 ms sayılır. Telefon sayfayı yerleştirirken bir kare
+    // uzun sürerse çizgi/kol ileri SIÇRAMAZ, kaldığı yerden akıcı devam eder (kasma hissi olmaz).
+    let prog = 0, tl = 0;
     const tick = (t) => {
       if (!t0) t0 = t;
-      const p = clamp((t - t0) / dur, 0, 1), e = ease(clamp((p - WAIT) / (1 - WAIT), 0, 1));
+      prog += Math.min(34, tl ? t - tl : 0); tl = t;
+      const p = clamp(prog / dur, 0, 1), e = ease(clamp((p - WAIT) / (1 - WAIT), 0, 1));
       if (lf) lf.textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
       if (lb) lb.style.setProperty("--lp", p.toFixed(4)); // dış çizgi (ve ucundaki nokta) saat yönünde dolar
       traces.forEach((tr) => { // devre hatları uzar; hat bitince ucundaki halka belirir
@@ -118,10 +124,14 @@
         tr.end.classList.toggle("is-on", q >= 1);
       });
       if (rise) rise.style.setProperty("--p", e.toFixed(4));
+      if (loaderDone) return;
       if (p < 1) requestAnimationFrame(tick);
       else setTimeout(finishLoader, 280); // kol yerine oturduktan sonra kısa bir duruş
     };
     requestAnimationFrame(tick);
+    // Açılış sırasında ekrana dokunulursa / tıklanırsa / kaydırılırsa / tuşa basılırsa animasyon beklemeden biter
+    const skip = () => { finishLoader(); ["pointerdown", "touchstart", "wheel", "keydown"].forEach((t) => removeEventListener(t, skip, true)); };
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach((t) => addEventListener(t, skip, { capture: true, passive: true }));
   }
 
   /* ------------------------------------------------------------------------
@@ -257,17 +267,14 @@
     }
     const kick = () => { if (!running) { running = true; prevT = 0; requestAnimationFrame(loop); } };
 
-    if (!reduced && finePointer) {
-      addEventListener("pointermove", (e) => {
-        const dx = e.clientX - last.x, dy = e.clientY - last.y;
-        last = { x: e.clientX, y: e.clientY };
-        if (Math.abs(dx) + Math.abs(dy) < 1) return;
+    // fare: imleç harflerin yanından geçince yaylanırlar · dokunmatik: parmak harflerin üstünden kayınca ya da dokununca
+    const poke = (x, y, dx, dy) => {
         let hit = false;
         for (const c of chars) {
           const r = c.el.getBoundingClientRect();
           if (r.bottom < 0 || r.top > innerHeight) continue;
           const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-          const d = Math.hypot(e.clientX - cx, e.clientY - cy), R = Math.max(85, r.height * 0.7);
+          const d = Math.hypot(x - cx, y - cy), R = Math.max(85, r.height * 0.7);
           if (d < R) {
             const f = 1 - d / R;
             c.vy += clamp(dy, -40, 40) * 0.35 * f;
@@ -276,7 +283,33 @@
           }
         }
         if (hit) kick();
+    };
+    if (!reduced && finePointer) {
+      addEventListener("pointermove", (e) => {
+        const dx = e.clientX - last.x, dy = e.clientY - last.y;
+        last = { x: e.clientX, y: e.clientY };
+        if (Math.abs(dx) + Math.abs(dy) < 1) return;
+        poke(e.clientX, e.clientY, dx, dy);
       }, { passive: true });
+    }
+    if (!reduced) {
+      // dokunmatik: kaydırmayı engellemez (pasif dinleyici); parmak kaydıkça harfler sallanır
+      let tl = null;
+      addEventListener("touchstart", (e) => {
+        const p = e.touches[0]; if (!p) return;
+        tl = { x: p.clientX, y: p.clientY };
+        // harfe dokununca küçük bir zıplama
+        const ch = e.target.closest && e.target.closest(".spring-ch");
+        const c = ch && chars.find((q) => q.el === ch);
+        if (c) { c.vy -= 9; c.vr += (Math.random() < 0.5 ? -1 : 1) * 5; kick(); }
+      }, { passive: true });
+      addEventListener("touchmove", (e) => {
+        const p = e.touches[0]; if (!p || !tl) return;
+        const dx = p.clientX - tl.x, dy = p.clientY - tl.y;
+        tl = { x: p.clientX, y: p.clientY };
+        if (Math.abs(dx) + Math.abs(dy) >= 1) poke(p.clientX, p.clientY, dx, dy);
+      }, { passive: true });
+      addEventListener("touchend", () => { tl = null; }, { passive: true });
     }
 
     function drop() {
@@ -294,6 +327,17 @@
     return { drop };
   })();
   onReady.unshift(springs.drop);
+
+  /* Kart önizleme videoları: açılış perdesi bitince ve kart ekranda görününce oynar, çıkınca durur.
+     (Telefonda açılış animasyonu sırasında video indirip çözmek animasyonu kasıyordu.) */
+  onReady.push(() => {
+    const vids = $$("video[data-otomatik]");
+    if (!vids.length) return;
+    const go = (v) => { v.preload = "auto"; const p = v.play(); if (p) p.catch(() => {}); };
+    if (!("IntersectionObserver" in window)) { vids.forEach(go); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? go(e.target) : e.target.pause())), { rootMargin: "200px 0px" });
+    vids.forEach((v) => io.observe(v));
+  });
 
   /* ------------------------------------------------------------------------
 5. PAGE TIMELINE HUD
@@ -1860,7 +1904,7 @@
     const MIN = 1, MAX = 5;
     let s = 1, x = 0, y = 0;
     const pointers = new Map();
-    let pinch = null, pan = null, lastFocus = null;
+    let pinch = null, pan = null, lastFocus = null, sw = null;
 
     function limit() {
       const maxX = Math.max(0, (img.offsetWidth * s - view.clientWidth) / 2 + view.clientWidth * 0.2);
@@ -1894,11 +1938,17 @@
     let curOpt = DEF;
     const inspTexts = () => { img.alt = T(curOpt.alt); title.textContent = T(curOpt.title); box.setAttribute("aria-label", T(curOpt.label)); };
     onLang(() => { if (box.classList.contains("is-open")) inspTexts(); });
+    // opt.nav(yön) verilirse birden çok görsel vardır: oklar, ← → tuşları ve yatay kaydırma onu çağırır;
+    // opt.count ("3 / 6") sayaçta yazar. Açıkken tekrar çağrılınca yalnızca görsel değişir.
+    const count = $(".inspect__count", box);
     function openInspect(opt) {
       const o = opt && opt.src ? opt : DEF;
       if (img.getAttribute("src") !== o.src) img.src = o.src;
       curOpt = o; inspTexts();
       box.classList.toggle("is-logo", o !== DEF && !!o.logo);
+      box.classList.toggle("has-nav", !!o.nav);
+      if (count) count.textContent = o.count || "";
+      if (box.classList.contains("is-open")) { s = 1; x = 0; y = 0; apply(false); return; }
       lastFocus = document.activeElement;
       s = 1; x = 0; y = 0; apply(false);
       box.classList.add("is-open");
@@ -1909,7 +1959,7 @@
     window.__openInspect = openInspect; // proje penceresindeki "Büyüt & İncele" için
     function closeInspect() {
       if (!box.classList.contains("is-open")) return;
-      box.classList.remove("is-open");
+      box.classList.remove("is-open", "has-nav");
       box.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
       pointers.clear(); pinch = null; pan = null;
@@ -1955,6 +2005,7 @@
         pan = null;
       } else if (pointers.size === 1) {
         pan = { x: e.clientX, y: e.clientY, ox: x, oy: y };
+        sw = { x: e.clientX, y: e.clientY, s };
         view.classList.add("is-dragging");
       }
     });
@@ -1980,7 +2031,13 @@
       } else if (pointers.size === 0) {
         pan = null;
         view.classList.remove("is-dragging");
+        // yakınlaştırılmamışken yatay kaydırma: sonraki / önceki görsel
+        if (sw && e.type === "pointerup" && curOpt.nav && sw.s <= 1.05 && s <= 1.05) {
+          const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) curOpt.nav(dx < 0 ? 1 : -1);
+        }
       }
+      if (pointers.size !== 1) sw = null;
     };
     view.addEventListener("pointerup", release);
     view.addEventListener("pointercancel", release);
@@ -1991,6 +2048,8 @@
       else zoomTo(k === "in" ? s * 1.4 : s / 1.4, 0, 0, true);
     }));
     $("[data-inspect-close]", box).addEventListener("click", closeInspect);
+    $$("[data-inspect-nav]", box).forEach((b) => b.addEventListener("click", () => { if (curOpt.nav) curOpt.nav(Number(b.dataset.inspectNav)); }));
+    $$("[data-inspect-nav]", box).forEach((b) => b.addEventListener("pointerdown", (e) => e.stopPropagation()));
 
     // Açıkken klavye kısayolları yalnızca inceleyiciye gider (zaman çizelgesi vb. tetiklenmez)
     addEventListener("keydown", (e) => {
@@ -1999,6 +2058,7 @@
       else if (e.key === "+" || e.key === "=") zoomTo(s * 1.4, 0, 0, true);
       else if (e.key === "-" || e.key === "_") zoomTo(s / 1.4, 0, 0, true);
       else if (e.key === "0") { s = 1; x = 0; y = 0; apply(true); }
+      else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && curOpt.nav) curOpt.nav(e.key === "ArrowRight" ? 1 : -1);
       else if (e.key === "Tab") {
         const f = $$("button", box);
         const i = f.indexOf(document.activeElement);

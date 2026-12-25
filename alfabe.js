@@ -17,6 +17,7 @@
   const ekran = $(".alf-stage"), satir = $(".alf-line"), tuslar = $(".alf-keys");
   // harf: [genişlik, yükseklik, gövde üstü, gövde altı]. Gövdeler eşit boyda çizilir; kablo, dişli gibi parçalar taşabilir
   const olcu = { A: [288, 345, 40, 344], B: [226, 332, 0, 331], C: [268, 324, 15, 322], D: [271, 324, 12, 323], E: [259, 325, 22, 325], F: [261, 340, 38, 340], G: [257, 314, 0, 309], H: [268, 323, 15, 322], I: [137, 323, 10, 323], J: [175, 323, 18, 322], K: [309, 304, 2, 303], L: [249, 323, 8, 312], M: [351, 310, 58, 309], N: [259, 301, 10, 300], O: [299, 297, 0, 297], P: [216, 316, 8, 316], Q: [302, 304, 8, 295], R: [204, 314, 12, 313], S: [166, 317, 0, 316], T: [390, 314, 14, 313], U: [260, 303, 0, 303], V: [316, 289, 14, 288], W: [342, 300, 20, 300], X: [290, 303, 8, 302], Y: [234, 339, 35, 338], Z: [313, 313, 30, 306] };
+  const KERN = { AY: .2, YA: .14, AV: .12, VA: .12, AW: .1, WA: .1, AT: .1, TA: .1, LY: .16, LT: .14, LV: .12, LW: .1 };
   function harfEl(h) {
     const [w, y, ust, alt] = olcu[h], g = alt - ust;
     const el = document.createElement("span");
@@ -49,7 +50,9 @@
     yazi.split(" ").forEach((kelime) => {
       if (!kelime) return;
       const k = document.createElement("span"); k.className = "alf-word";
-      [...kelime].forEach((h) => { const el = harfEl(h); el.style.animationDelay = yeni ? "0s" : sira++ * 0.05 + "s"; if (yeni) el.classList.add("is-still"); k.append(el); });
+      [...kelime].forEach((h, i) => { const el = harfEl(h);
+        // harf çifti boşluğu (kerning): eğik/açık kenarlı harfler (A, Y, V, W, T, L) yan yana gelince çok uzak durmasın
+        const kp = KERN[(kelime[i - 1] || "") + h]; if (kp) el.style.marginLeft = `calc(var(--h) * ${-kp})`; el.style.animationDelay = yeni ? "0s" : sira++ * 0.05 + "s"; if (yeni) el.classList.add("is-still"); k.append(el); });
       satir.append(k);
     });
     if (yeni === "ekle") { const son = satir.querySelectorAll(".alf-l"); if (son.length) son[son.length - 1].classList.remove("is-still"); }
@@ -122,20 +125,34 @@
     [...sekme.children].forEach((b, k) => { b.classList.toggle("is-on", k === i); b.setAttribute("aria-pressed", String(k === i)); });
     galeri.replaceChildren(...h.img.map((ad, k) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "alf-shot";
-      const im = new Image(); im.src = "alfabe/" + ad + ".jpg"; im.loading = "lazy"; im.draggable = false; im.alt = tr(h.ad) + ": " + tr(h.not) + (h.img.length > 1 ? " " + (k + 1) : "");
+      const im = new Image(); im.src = "alfabe/" + ad + ".jpg?v=2"; im.loading = "lazy"; im.draggable = false; im.alt = tr(h.ad) + ": " + tr(h.not) + (h.img.length > 1 ? " " + (k + 1) : "");
       im.addEventListener("load", () => b.style.setProperty("--ar", im.naturalWidth / im.naturalHeight));
       b.append(im);
       b.insertAdjacentHTML("beforeend", '<svg class="alf-zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>');
-      b.addEventListener("click", async () => { // yakından bakış: büyük boyu (alfabe/buyuk) hazır olunca açılır
-        const buyuk = new Image(); buyuk.src = "alfabe/buyuk/" + ad + ".webp";
-        let src = buyuk.getAttribute("src");
-        try { await buyuk.decode(); } catch (x) { src = im.getAttribute("src"); }
-        if (!acik() || !b.isConnected || !window.__openInspect) return;
-        window.__openInspect({ src, alt: im.alt, title: tr("İNCELEYİCİ // ALFABE"), label: tr("Alfabe inceleyici") });
-      });
+      b.addEventListener("click", () => yakin(k));
       return b;
     }));
     galeri.scrollLeft = 0;
+  }
+  // yakından bakış: büyük boyu (alfabe/buyuk) hazır olunca açılır. Tüm aşamaların görselleri tek sıra:
+  // inceleyicide sağa/sola kaydırınca (ya da ok/← →) sıradaki görsele, aşama bitince sonraki aşamaya geçer.
+  const SIRA = () => ASAMALAR.flatMap((h, ai) => h.img.map((ad, k) => ({ ad, ai, k, n: h.img.length })));
+  let yakinNo = 0;
+  async function yakin(k, ai = asama) {
+    const sira = SIRA(), i = sira.findIndex((q) => q.ai === ai && q.k === k);
+    if (i < 0) return;
+    const no = ++yakinNo, q = sira[i], h = ASAMALAR[q.ai];
+    const buyuk = new Image(); buyuk.src = "alfabe/buyuk/" + q.ad + ".webp?v=2";
+    let src = buyuk.getAttribute("src");
+    try { await buyuk.decode(); } catch (x) { src = "alfabe/" + q.ad + ".jpg?v=2"; }
+    if (no !== yakinNo || !acik() || !window.__openInspect) return;
+    if (q.ai !== asama) asamaGoster(q.ai); // arkadaki galeri de o aşamaya geçsin
+    window.__openInspect({
+      src, alt: tr(h.ad) + ": " + tr(h.not) + (q.n > 1 ? " " + (q.k + 1) : ""),
+      title: tr("İNCELEYİCİ // ALFABE") + " · " + tr(h.ad), label: tr("Alfabe inceleyici"),
+      count: (i + 1) + " / " + sira.length,
+      nav: (d) => { const j = (i + d + sira.length) % sira.length; yakin(sira[j].k, sira[j].ai); },
+    });
   }
   sekme.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) asamaGoster(Number(b.dataset.i)); });
 

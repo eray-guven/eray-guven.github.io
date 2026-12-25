@@ -424,6 +424,8 @@
     "Yakınlaş": "Zoom in",
     "Sıfırla": "Reset",
     "İnceleyiciyi kapat": "Close inspector",
+    "Önceki görsel": "Previous image",
+    "Sonraki görsel": "Next image",
     "Mecha robot, yakın inceleme": "Mecha robot, close-up view",
     "Tekerlek / sıkıştır: yakınlaş · Sürükle / iki parmakla kaydır: gez · Çift tık: 2× · 0: sıfırla": "Wheel / pinch: zoom · Drag / two-finger scroll: pan · Double-click: 2× · 0: reset",
     "Eray Güven logosu: kalem tutan ahtapot kolu": "Eray Güven logo: an octopus arm holding a pen",

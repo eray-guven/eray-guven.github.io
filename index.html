@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Oxanium:wght@800&family=Poppins:wght@900&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261224t">
+  <link rel="stylesheet" href="style.css?v=20261225a">
 </head>
 <body>
   <a class="skip" href="#work">Oyunlara ve işlere geç</a>
@@ -218,7 +218,7 @@
           <!-- 01 · TATLI KABUS: öne çıkan, en büyük kart. Tıklayınca sunum (#tkDeck) açılır. -->
           <article class="shot shot--feature reveal" data-deck-open="tkDeck" style="--accent:#f0535a">
             <div class="shot__media">
-              <video class="shot__video" src="tatli-kabus/onizleme.mp4" poster="tatli-kabus/kapak.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+              <video class="shot__video" src="tatli-kabus/onizleme.mp4" poster="tatli-kabus/kapak.jpg" muted loop playsinline preload="none" data-otomatik aria-hidden="true"></video>
               <span class="shot__badge">ÖNE ÇIKAN</span>
               <span class="shot__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </div>
@@ -275,7 +275,7 @@
           <!-- 04 · TERK EDİLMİŞ SCI-FI ARAŞTIRMA ÜSSÜ (Unreal level design): tıklayınca #ueDeck sunumu -->
           <article class="shot shot--feature shot--feature-rev reveal" data-deck-open="ueDeck" style="--accent:#e0a23a">
             <div class="shot__media">
-              <video class="shot__video" src="unreal-maden-ussu/onizleme.mp4?v=2" poster="unreal-maden-ussu/kapak.jpg" muted loop playsinline autoplay preload="metadata" aria-hidden="true"></video>
+              <video class="shot__video" src="unreal-maden-ussu/onizleme.mp4?v=2" poster="unreal-maden-ussu/kapak.jpg" muted loop playsinline preload="none" data-otomatik aria-hidden="true"></video>
               <span class="shot__badge">LEVEL DESIGN</span>
               <span class="shot__play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></span>
             </div>
@@ -1025,15 +1025,19 @@
     </div>
     <div class="inspect__view" id="inspectView">
       <img id="inspectImg" src="Mecha.png" alt="Mecha robot, yakın inceleme" draggable="false">
+      <!-- birden çok görsel varsa (alfabe eskizleri vb.): önceki / sonraki + sayaç; kaydırarak da geçilir -->
+      <button class="inspect__nav inspect__nav--prev" type="button" data-inspect-nav="-1" aria-label="Önceki görsel">‹</button>
+      <button class="inspect__nav inspect__nav--next" type="button" data-inspect-nav="1" aria-label="Sonraki görsel">›</button>
+      <span class="inspect__count" aria-live="polite"></span>
     </div>
     <p class="inspect__help">Tekerlek / sıkıştır: yakınlaş · Sürükle / iki parmakla kaydır: gez · Çift tık: 2× · 0: sıfırla</p>
   </div>
 
   <script src="durum.js"></script>
-  <script src="lang.js?v=20261224u" defer></script>
-  <script src="main.js?v=20261224c" defer></script>
+  <script src="lang.js?v=20261225a" defer></script>
+  <script src="main.js?v=20261225b" defer></script>
   <script src="eskiz.js?v=20261224w" defer></script>
-  <script src="alfabe.js?v=20261224t" defer></script>
-  <script src="back.js?v=20261224c" defer></script>
+  <script src="alfabe.js?v=20261225a" defer></script>
+  <script src="back.js?v=20261225a" defer></script>
 </body>
 </html>

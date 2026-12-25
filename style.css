@@ -620,6 +620,19 @@ html.has-cursor .cursor-dot { display: block; }
   filter: drop-shadow(0 24px 40px rgba(240, 83, 90, .35));
 }
 .brand__logo { cursor: zoom-in; }
+/* inceleyicide görseller arası geçiş (yalnızca birden çok görsel varken) */
+.inspect__nav, .inspect__count { display: none; }
+.inspect.has-nav .inspect__nav {
+  display: grid; place-items: center; position: absolute; top: 50%; z-index: 2; width: 44px; height: 64px; margin-top: -32px;
+  border: 0; border-radius: 0; background: rgba(43, 38, 35, .55); color: #fff; font: 700 34px/1 var(--f-mono); cursor: pointer;
+}
+.inspect.has-nav .inspect__nav:hover { background: rgba(240, 83, 90, .75); }
+.inspect__nav--prev { left: 8px; } .inspect__nav--next { right: 8px; }
+.inspect.has-nav .inspect__count {
+  display: block; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 2;
+  padding: 3px 10px; background: rgba(43, 38, 35, .6); color: #ede6e1; font: 700 12px/1.4 var(--f-mono); letter-spacing: .08em;
+}
+@media (max-width: 700px) { .inspect.has-nav .inspect__nav { width: 36px; height: 54px; margin-top: -27px; font-size: 28px; } }
 .inspect__help {
   margin: 0; padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom));
   font-family: var(--f-mono); font-size: 11px; color: rgba(237, 230, 225, .6); text-align: center;
