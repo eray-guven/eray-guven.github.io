@@ -2612,9 +2612,12 @@
       sp.ty = clamp(sp.y + rnd(-260, 260), 70, docH() - 70);
     }
     function enterFromEdge(near) { // sol/sağ kenardan girer (near: sayfa koordinatı)
-      const left = near ? near.x < W / 2 : Math.random() < 0.5;
+      // kendiliğinden dönüşte gittiği kenardan (ve aynı yükseklikten, ekrandaysa) geri gelir
+      const ex = sp.exit; sp.exit = null;
+      const left = near ? near.x < W / 2 : ex ? ex.left : Math.random() < 0.5;
       sp.x = left ? -60 : W + 60;
-      sp.y = near ? near.y : scrollY + rnd(TOP + 60, H - BOTTOM - 60);
+      const top = scrollY + TOP + 60, bot = scrollY + H - BOTTOM - 60;
+      sp.y = near ? near.y : ex && ex.y > top && ex.y < bot ? ex.y : rnd(top, bot);
       pickTarget();
       sp.a = Math.atan2(sp.ty - sp.y, sp.tx - sp.x);
       plantFeet();
@@ -2873,6 +2876,20 @@
       if (sp.bubble) { sp.bubble.t += dt; if (sp.bubble.t > sp.bubble.dur) sp.bubble = null; }
       sp.blink = Math.max(0, sp.blink - dt);
 
+      // Ekranda gezerken ara sıra görev sorar (telefon/tablet/PC). Portfolyodan dikkati dağıtmasın diye
+      // seyrek: ilk soru ~3 dk sonra, sonra 4–6 dk'da bir; pencere açıkken, menü açıkken ya da başka
+      // bir şey söylerken sormaz.
+      if (SCRAPPY_TASKS && sp.enabled && (sp.mode === "wander" || sp.mode === "idle") && !sp.bubble && !menu && !ustEkran()) {
+        const now = performance.now();
+        if (!sp.askAt) sp.askAt = now + 180000;
+        else if (now > sp.askAt && sp.y > scrollY + TOP && sp.y < scrollY + H - BOTTOM) {
+          sp.askAt = now + rnd(240000, 360000);
+          sp.hoverHintAt = now; // üstünde bekleme ipucuyla üst üste gelmesin
+          say(finePointer ? "Bana sağ tıkla, görev ver!" : "Bana çift dokun, görev ver!", 2.8);
+          sfx.play("happy");
+        }
+      }
+
       const near = pointer.fine && hit(pointer.x, pointer.y, 46);
 
       switch (sp.mode) {
@@ -2899,6 +2916,12 @@
           sp.v *= 0.8;
           // imlece doğru yavaşça dön
           turnTo(Math.atan2(pointer.y - sp.y, pointer.x - sp.x), 1.6, dt);
+          // imleç üstünde uzun süre (3 sn) bekletilirse görev ipucu verir; en fazla 40 sn'de bir
+          if (SCRAPPY_TASKS && sp.t > 3 && !sp.bubble && performance.now() - (sp.hoverHintAt || -1e9) > 40000) {
+            sp.hoverHintAt = performance.now();
+            say("Bana sağ tıkla, görev ver!", 2.8);
+            sfx.play("happy");
+          }
           if (!pointer.fine || !hit(pointer.x, pointer.y, 72)) { pickTarget(); sp.mode = "wander"; }
           break;
         }
@@ -2970,6 +2993,7 @@
           turnTo(ang, 9, dt);
           sp.v += (540 - sp.v) * Math.min(1, dt * 6);
           if (sp.x < -90 || sp.x > W + 90 || sp.y < -90 || sp.y > docH() + 90) {
+            sp.exit = { left: sp.x < W / 2, y: clamp(sp.y, 0, docH()) }; // nereden çıktı: oradan geri gelecek
             sp.mode = "away"; sp.timer = rnd(3, 6.5); sp.v = 0;
           }
           break;
