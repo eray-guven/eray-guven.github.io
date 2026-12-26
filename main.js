@@ -226,6 +226,19 @@
       if (window.__sfx) window.__sfx.play("note", all.indexOf(ch));
     }));
     $$("[data-spring]").forEach((el) => el.addEventListener("pointerleave", () => { noteCh = null; }));
+    // Dokunmatik: parmak harflerin üstünden kayarken de her yeni harf notasını çalar (melodi duyulsun).
+    // (pointerover parmakta yalnızca dokunulan ilk harfte gelir; bu yüzden parmağın altındaki harfe bakılır)
+    addEventListener("touchmove", (e) => {
+      const p = e.touches[0]; if (!p) return;
+      const at = document.elementFromPoint(p.clientX, p.clientY);
+      const ch = at && at.closest && at.closest("[data-spring] .spring-ch");
+      if (!ch || ch === noteCh || !ch.textContent.trim()) { if (!ch) noteCh = null; return; }
+      noteCh = ch;
+      const now = performance.now(); if (now - noteT < 70) return; noteT = now;
+      const all = [...(ch.closest("h1, h2") || ch.closest("[data-spring]")).querySelectorAll(".spring-ch")].filter((c) => c.textContent.trim());
+      if (window.__sfx) window.__sfx.play("note", all.indexOf(ch));
+    }, { passive: true });
+    addEventListener("touchend", () => { noteCh = null; }, { passive: true });
 
     // "Güven": aynı anda yalnızca bir harf turuncu dolsun
     $$(".line--outline").forEach((line) => {
@@ -2746,6 +2759,8 @@
     const pings = [];
     addEventListener("contextmenu", (e) => {
       if (!sp.enabled || ustEkran()) return;
+      // dokunmatikte basılı tutmak da "contextmenu" gönderir: orada yalnızca ÇİFT DOKUNMA çağırsın
+      if ((e.pointerType && e.pointerType !== "mouse") || lastType !== "mouse") return;
       if (e.target.closest && e.target.closest("a, img, input, textarea, select, iframe, video, [contenteditable]")) return;
       if (String(getSelection && getSelection()).trim()) return;
       e.preventDefault();
