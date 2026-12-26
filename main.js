@@ -2614,7 +2614,8 @@
     function enterFromEdge(near) { // sol/sağ kenardan girer (near: sayfa koordinatı)
       // kendiliğinden dönüşte gittiği kenardan (ve aynı yükseklikten, ekrandaysa) geri gelir
       const ex = sp.exit; sp.exit = null;
-      const left = near ? near.x < W / 2 : ex ? ex.left : Math.random() < 0.5;
+      // çağırınca da (düğme / sağ tık) son çıktığı kenardan gelir; hiç çıkmadıysa çağrılan yere yakın kenardan
+      const left = ex ? ex.left : near ? near.x < W / 2 : Math.random() < 0.5;
       sp.x = left ? -60 : W + 60;
       const top = scrollY + TOP + 60, bot = scrollY + H - BOTTOM - 60;
       sp.y = near ? near.y : ex && ex.y > top && ex.y < bot ? ex.y : rnd(top, bot);
