@@ -2189,7 +2189,7 @@ html[data-theme="dark"] .hero__render-hint { color: var(--text); }
 /* Hero şeridi: gündüzdeki parlak mercanın koyulaştırılmış hali (mercan → bordo); yazılar açık renge döner */
 html[data-theme="dark"] .hero__band { background: linear-gradient(155deg, #8a4436 0%, #7a3131 48%, #66222b 100%); }
 html[data-theme="dark"] .hero__title { color: var(--text); text-shadow: 0 2px 14px rgba(0, 0, 0, .28); }
-html[data-theme="dark"] .line--outline .spring-ch { -webkit-text-stroke-color: var(--peach); text-shadow: none; }
+html[data-theme="dark"] .line--outline .spring-ch { -webkit-text-stroke-color: #f46a60; text-shadow: none; } /* gece: yandaki geri düğmesindeki turuncu-mercan */
 html[data-theme="dark"] .hero__role { color: var(--text); }
 html[data-theme="dark"] .hero__lede { color: var(--text-2); }
 html[data-theme="dark"] .hero__cta .btn--ghost { background: rgba(27, 23, 21, .55); border-color: rgba(255, 255, 255, .22); color: #ff8a8f; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6); }
@@ -2820,3 +2820,117 @@ body:has(#alfabe.is-open) .inspect__view img, body:has(#sketchZoom.is-open) .ins
 .sketch-cmp:has(input:focus-visible) { outline: 2px solid var(--key); outline-offset: 2px; }
 .sketch-cmp .tk-compare__lbl { top: var(--lbl, 8px); font-size: 10px; padding: 3px 7px; color: #fff4e6; } .sketch-cmp .tk-compare__lbl--l { left: 8px; } .sketch-cmp .tk-compare__lbl--r { right: 8px; color: var(--sun); }
 .sketch-lens .sketch-cmp { touch-action: none; }
+
+/* ==========================================================================
+   VİDEO OYNATICI (tamekran.js): sitenin tasarımında kontroller + tam ekranda soluk ESC ipucu
+   ========================================================================== */
+.vp { position: relative; display: block; line-height: 0; outline: none; --vpc: var(--key); }
+.vp video { display: block; cursor: pointer; }
+.vp.is-idle, .vp.is-idle video { cursor: none; }
+/* bağlamlar: sunum filmi (sol alt çentik), galeri (çapraz köşeler), oyun ekranı (kutuyu doldurur) */
+.tk-film .vp { --c: 16px; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.gp__view > .vp { max-width: 100%; --c: 14px; clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.sh__screen .vp { position: absolute; inset: 0; }
+
+.vp__bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: grid; grid-template-columns: auto auto 1fr auto auto auto; align-items: center; gap: 6px;
+  padding: 26px 12px 10px; line-height: 1;
+  background: linear-gradient(to top, rgba(18, 14, 12, .88), rgba(18, 14, 12, .55) 55%, transparent);
+  transition: opacity .35s var(--ease-out), transform .35s var(--ease-out);
+}
+.vp.is-idle .vp__bar { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.vp__btn {
+  width: 36px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 0;
+  background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition: background .2s, transform .2s;
+}
+.vp__btn:hover, .vp__btn:focus-visible { background: rgba(240, 83, 90, .75); outline: none; }
+.vp__btn svg { width: 18px; height: 18px; fill: #fff; }
+.vp__btn .vp__dalga, .vp__btn .vp__cizgi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: square; }
+.vp__play { width: 44px; background: linear-gradient(135deg, var(--peach), var(--key)); }
+.vp__play:hover, .vp__play:focus-visible { background: linear-gradient(135deg, #ffb795, #ff5c63); transform: translateY(-1px); }
+.vp__time { font: 700 13px/1 var(--f-mono); letter-spacing: .06em; color: rgba(255, 255, 255, .6); white-space: nowrap; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.vp__time b { color: #fff; font-weight: 700; }
+.vp__time i { font-style: normal; }
+/* ilerleme çubuğu: yüklenen kısım soluk, izlenen kısım mercan gradyan; tutamak küçük mercan kare */
+.vp__seek { position: relative; height: 22px; display: flex; align-items: center; margin: 0 4px; }
+.vp__seek::before, .vp__buf, .vp__fill { content: ""; position: absolute; left: 0; top: 50%; height: 4px; margin-top: -2px; pointer-events: none; }
+.vp__seek::before { right: 0; background: rgba(255, 255, 255, .16); }
+.vp__buf, .vp__fill { right: 0; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+.vp__buf { background: rgba(255, 255, 255, .3); }
+.vp__fill { background: linear-gradient(90deg, var(--peach), var(--key)); }
+.vp.is-playing .vp__fill { transition: transform .26s linear; } /* zaman güncellemeleri arası akıcı */
+.vp.is-surukle .vp__fill { transition: none; }
+.vp__seek:hover::before, .vp__seek:hover .vp__buf, .vp__seek:hover .vp__fill { height: 6px; margin-top: -3px; }
+.vp__range, .vp__vol { -webkit-appearance: none; appearance: none; margin: 0; background: transparent; cursor: pointer; }
+.vp__range { position: relative; width: 100%; height: 22px; }
+.vp__range::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+.vp__range::-moz-range-track { height: 22px; background: transparent; }
+.vp__range::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: 5px; border: 2px solid #fff; border-radius: 0; background: var(--key); transform: rotate(45deg); }
+.vp__range::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid #fff; border-radius: 0; background: var(--key); transform: rotate(45deg); }
+.vp__range:focus-visible { outline: 1px dashed rgba(255, 255, 255, .5); outline-offset: 2px; }
+/* ses: düğme + kaydırıcı (dolu kısım mercan) + yüzde. Farede yan yana; dokunmatikte düğmenin üstünde açılan panel */
+.vp__ses { position: relative; display: flex; align-items: center; gap: 6px; }
+.vp__panel { display: flex; align-items: center; gap: 8px; }
+.vp__vol { --v: 100%; width: 92px; height: 22px; }
+.vp__vol::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--peach), var(--key)) 0 0 / var(--v) 100% no-repeat, rgba(255, 255, 255, .22); }
+.vp__vol::-moz-range-track { height: 4px; background: rgba(255, 255, 255, .22); }
+.vp__vol::-moz-range-progress { height: 4px; background: linear-gradient(90deg, var(--peach), var(--key)); }
+.vp__vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 2px solid #fff; border-radius: 0; background: var(--key); transform: rotate(45deg); }
+.vp__vol::-moz-range-thumb { width: 9px; height: 9px; border: 2px solid #fff; border-radius: 0; background: var(--key); transform: rotate(45deg); }
+.vp__yuzde { min-width: 34px; font: 700 12px/1 var(--f-mono); letter-spacing: .04em; color: rgba(255, 255, 255, .65); font-variant-numeric: tabular-nums; }
+.vp.is-sessiz .vp__panel { display: none; }
+.vp__mute:disabled { opacity: .45; cursor: not-allowed; background: rgba(255, 255, 255, .06); }
+
+/* tam ekran: kap (video + kontroller) ekranı doldurur */
+.vp:fullscreen { background: #000; clip-path: none; display: grid; place-items: center; }
+.vp:fullscreen video { width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: contain; clip-path: none; box-shadow: none; }
+.vp:-webkit-full-screen { background: #000; clip-path: none; display: grid; place-items: center; width: 100%; height: 100%; }
+.vp:-webkit-full-screen video { width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; object-fit: contain; clip-path: none; box-shadow: none; }
+.vp__esc { display: none; }
+.vp:fullscreen .vp__esc, .vp:-webkit-full-screen .vp__esc {
+  position: absolute; top: 14px; left: 14px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; line-height: 1;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 0; background: rgba(0, 0, 0, .35);
+  color: rgba(255, 255, 255, .75); font: 600 13px/1 var(--f-mono); letter-spacing: .08em; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity .5s var(--ease-out);
+}
+.vp__esc b { padding: 2px 5px; border: 1px solid rgba(255, 255, 255, .45); font-weight: 800; }
+.vp.is-ipucu .vp__esc { opacity: .55 !important; pointer-events: auto !important; }
+.vp.is-ipucu .vp__esc:hover { opacity: .95 !important; }
+.vp:fullscreen .vp__bar { padding: 40px max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+
+/* dokunmatik + dar ekran: büyük dokunma alanları, ses kaydırıcısı yok (telefonda ses tuşlarla ayarlanır) */
+@media (pointer: coarse) {
+  .vp__panel {
+    position: absolute; right: -4px; bottom: calc(100% + 10px); z-index: 3; display: none;
+    padding: 12px 14px; background: rgba(24, 19, 17, .94); border: 1px solid rgba(255, 255, 255, .14);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .vp__ses.is-acik .vp__panel { display: flex; }
+  .vp__ses.is-acik .vp__mute { background: var(--key); }
+  .vp__vol { width: 140px; height: 30px; }
+  .vp__vol::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
+  .vp__yuzde { font-size: 13px; }
+  .vp__btn { width: 42px; height: 38px; }
+  .vp__play { width: 50px; }
+  .vp__range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: 3px; }
+  .vp__range::-moz-range-thumb { width: 12px; height: 12px; }
+  .vp.is-ipucu .vp__esc, .vp:fullscreen .vp__esc { padding: 10px 14px; font-size: 14px; }
+}
+@media (max-width: 520px) {
+  .vp__bar { grid-template-columns: auto 1fr auto auto; grid-template-areas: "seek seek seek seek" "play time mute fs"; row-gap: 0; padding: 12px 6px 5px; }
+  .vp__btn { height: 34px; } .vp__play { width: 46px; }
+  .vp__seek { grid-area: seek; margin: 0 2px; }
+  .vp__play { grid-area: play; } .vp__time { grid-area: time; font-size: 12px; } .vp__ses { grid-area: mute; } .vp__fs { grid-area: fs; }
+}
+
+/* Performans: üstte bir pencere (sunum, galeri, alfabe, inceleyici…) açıkken arkadaki sayfanın
+   animasyonları görünmez ama her karede çalışıyordu (özellikle arka plan akışları) → video kasıyordu.
+   Pencere açıkken arkadakiler, her zaman da kapalı pencerelerin içindekiler duraklar. */
+html.is-ust-acik main, html.is-ust-acik main *, html.is-ust-acik main *::before, html.is-ust-acik main *::after,
+html.is-ust-acik .timebar, html.is-ust-acik .timebar *, html.is-ust-acik .timebar::before, html.is-ust-acik .timebar::after,
+html.is-ust-acik .top, html.is-ust-acik .top *,
+.tk:not(.is-open) *, .gp:not(.is-open) *, .modal:not(.is-open) * { animation-play-state: paused !important; }

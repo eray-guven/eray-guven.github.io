@@ -125,7 +125,7 @@
     [...sekme.children].forEach((b, k) => { b.classList.toggle("is-on", k === i); b.setAttribute("aria-pressed", String(k === i)); });
     galeri.replaceChildren(...h.img.map((ad, k) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "alf-shot";
-      const im = new Image(); im.src = "alfabe/" + ad + ".jpg?v=2"; im.loading = "lazy"; im.draggable = false; im.alt = tr(h.ad) + ": " + tr(h.not) + (h.img.length > 1 ? " " + (k + 1) : "");
+      const im = new Image(); im.src = "alfabe/" + ad + ".jpg?v=3"; im.loading = "lazy"; im.draggable = false; im.alt = tr(h.ad) + ": " + tr(h.not) + (h.img.length > 1 ? " " + (k + 1) : "");
       im.addEventListener("load", () => b.style.setProperty("--ar", im.naturalWidth / im.naturalHeight));
       b.append(im);
       b.insertAdjacentHTML("beforeend", '<svg class="alf-zoom" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>');
@@ -142,9 +142,9 @@
     const sira = SIRA(), i = sira.findIndex((q) => q.ai === ai && q.k === k);
     if (i < 0) return;
     const no = ++yakinNo, q = sira[i], h = ASAMALAR[q.ai];
-    const buyuk = new Image(); buyuk.src = "alfabe/buyuk/" + q.ad + ".webp?v=2";
+    const buyuk = new Image(); buyuk.src = "alfabe/buyuk/" + q.ad + ".webp?v=3";
     let src = buyuk.getAttribute("src");
-    try { await buyuk.decode(); } catch (x) { src = "alfabe/" + q.ad + ".jpg?v=2"; }
+    try { await buyuk.decode(); } catch (x) { src = "alfabe/" + q.ad + ".jpg?v=3"; }
     if (no !== yakinNo || !acik() || !window.__openInspect) return;
     if (q.ai !== asama) asamaGoster(q.ai); // arkadaki galeri de o aşamaya geçsin
     window.__openInspect({

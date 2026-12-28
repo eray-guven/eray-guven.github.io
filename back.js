@@ -17,6 +17,8 @@
 
   let pushed = 0, ignore = false;
   function sync() {
+    // üstte pencere açıkken arkadaki sayfanın animasyonları duraklar (style.css: html.is-ust-acik) → video/animasyon kasmaz
+    document.documentElement.classList.toggle("is-ust-acik", layers.some(([s]) => isOpen(s)));
     if (ignore) return;
     const d = depth();
     while (pushed < d) history.pushState({ layer: ++pushed }, "");

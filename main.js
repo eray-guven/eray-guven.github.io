@@ -244,6 +244,8 @@
     $$(".line--outline").forEach((line) => {
       let lit = null;
       line.addEventListener("pointerover", (e) => {
+        // parmakla dokunmada renk değişmesin (dokunuşta tek harf yanıp kalıyordu); fare ve kalemde kalsın
+        if (e.pointerType === "touch") return;
         const ch = e.target.closest(".spring-ch");
         if (!ch || ch === lit) return;
         if (lit) lit.classList.remove("is-lit");
@@ -2526,7 +2528,7 @@
     }
     // ESC ile açık pencere kapanınca
     addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && document.querySelector(".gp.is-open, .tk.is-open, .modal.is-open, .inspect.is-open")) sfx.play("close");
+      if (e.key === "Escape" && !document.querySelector(".vfs:not([hidden])") && document.querySelector(".gp.is-open, .tk.is-open, .modal.is-open, .inspect.is-open")) sfx.play("close");
     }, { capture: true });
   })();
   (() => { // TEMA düğmesi: açık ↔ karanlık (tercih hatırlanır; ilk uygulama index.html <head> içinde)
