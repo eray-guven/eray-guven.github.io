@@ -53,10 +53,11 @@
         </div>
         <button type="button" class="vp__btn vp__fs"></button>
       </div>
+      <button type="button" class="vp__orta"></button>
       <button type="button" class="vp__esc"></button>`;
     v.before(kap); kap.prepend(v);
     const q = (s) => kap.querySelector(s);
-    const bPlay = q(".vp__play"), bMute = q(".vp__mute"), bFs = q(".vp__fs"), bEsc = q(".vp__esc");
+    const bPlay = q(".vp__play"), bMute = q(".vp__mute"), bFs = q(".vp__fs"), bEsc = q(".vp__esc"), bOrta = q(".vp__orta");
     const tNow = q(".vp__time b"), tAll = q(".vp__time i"), rSeek = q(".vp__range"), rVol = q(".vp__vol");
     const fill = q(".vp__fill"), buf = q(".vp__buf"), sesKutu = q(".vp__ses"), yuzde = q(".vp__yuzde");
     // sesi olmayan video (data-sessiz): ses düğmesi pasif, üstüne gelince "Bu videoda ses yok"
@@ -80,6 +81,7 @@
       bEsc.querySelector("span").textContent = tr("Tam ekrandan çık");
       rVol.value = v.muted ? 0 : v.volume;
       kap.classList.toggle("is-playing", oyn);
+      bOrta.innerHTML = svg("oynat"); bOrta.setAttribute("aria-label", tr("Oynat")); bOrta.tabIndex = oyn ? -1 : 0;
     }
     let surukle = false;
     // Performans: her karede DEĞİL, yalnızca video zamanı güncellenince (sn'de ~4 kez) çalışır ve yalnızca
@@ -113,6 +115,8 @@
 
     const oynatDurdur = () => { if (v.paused || v.ended) v.play().catch(() => {}); else v.pause(); };
     bPlay.addEventListener("click", oynatDurdur);
+    // ortadaki saydam büyük oynat düğmesi (video duraklatılmışken görünür)
+    bOrta.addEventListener("click", () => { oynatDurdur(); uyan(); });
     // videoya tıklama: farede oynat/duraklat; dokunmatikte kontroller gizliyse önce onları gösterir
     v.addEventListener("click", (e) => {
       if (e.pointerType === "touch" || (dokunmatik() && !e.pointerType)) { if (kap.classList.contains("is-idle")) { uyan(); return; } }
