@@ -2952,3 +2952,56 @@ html.is-ust-acik .top, html.is-ust-acik .top *,
 .vp.is-playing .vp__orta { opacity: 0; transform: translate(-50%, -50%) scale(.85); pointer-events: none; }
 @media (max-width: 520px) { .vp__orta { width: 62px; height: 62px; } .vp__orta svg { width: 38px; height: 38px; } }
 .sh__screen .vp__orta { display: none; }
+
+/* Şahkart sekmesi: tanıtım .sh vitrinini kullanır; oyun açılınca sahne 16:9 kalmaz, uzun olur */
+/* bilgisayarda Şahkart ~820px yükseklik istiyor: hepsi sığsın, içinde kaydırma gerekmesin (telefonda oyun kendini ekrana sığdırır) */
+.game-stage__viewport.is-uzun { aspect-ratio: auto; display: block; height: var(--sk-h, 830px); max-height: none; }
+.game-stage__viewport.is-uzun iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sk-dugmeler { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+@media (max-width: 640px) { .game-stage__viewport.is-uzun { height: 78vh; height: 78svh; } }
+
+/* Yapay zekâ rozeti (sekmede) ve açıklaması (vitrinde) */
+.yz-rozet {
+  display: inline-block; margin-left: 7px; padding: 2px 5px 1px; vertical-align: 1px;
+  font-size: .78em; line-height: 1; letter-spacing: .06em; font-weight: 800;
+  color: #2b2623; background: var(--sun, #ffc864);
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+}
+.sh__yz { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; line-height: 1.5; color: #cdbdb5; }
+.sh__yz b {
+  flex: none; padding: 2px 5px 1px; font-size: 10.5px; letter-spacing: .06em; color: #2b2623; background: var(--sun, #ffc864);
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+}
+
+/* Oyun sahnesi tam ekranda: tanıtım (vitrin) ortalanır, oyun çerçevesi tüm ekranı kaplar */
+.game-stage__viewport:fullscreen { height: 100%; max-height: none; aspect-ratio: auto; }
+.game-stage__viewport.is-showcase:fullscreen { display: grid; place-items: center; overflow: auto; }
+.game-stage__viewport.is-showcase:fullscreen .sh { width: min(100%, 1500px); padding: 32px; }
+.game-stage__viewport.is-uzun:fullscreen iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+html.tam-oyun { --page-zoom: 1 !important; }
+/* Şahkart sahneye tam sığdırılır (aşağıdaki küçültme), içinde kaydırma çubuğu çıkmaz. */
+@media (pointer: fine) {
+  .game-stage__viewport.is-uzun { overflow: hidden; }
+  /* oyun içeride 830px boyunda kalır, sahneye --sk-s oranında küçültülerek sığar */
+  .game-stage__viewport.is-uzun iframe {
+    right: auto; width: calc(100% / var(--sk-s, 1)); height: calc(100% / var(--sk-s, 1));
+    transform: scale(var(--sk-s, 1)); transform-origin: 0 0;
+  }
+  .game-stage__viewport.is-uzun:fullscreen iframe { transform: none; width: 100%; height: 100%; }
+}
+/* oyun sahnesi tam ekranda: sol üstte soluk çıkış ipucu (video oynatıcıdaki gibi) */
+.oyun-esc { display: none; }
+.game-stage__viewport:fullscreen .oyun-esc, .game-stage__viewport:-webkit-full-screen .oyun-esc {
+  position: absolute; top: 14px; left: 14px; z-index: 10;
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; line-height: 1;
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 0; background: rgba(0, 0, 0, .35);
+  color: rgba(255, 255, 255, .8); font: 600 13px/1 var(--f-mono); letter-spacing: .08em; cursor: pointer;
+  opacity: .3; transition: opacity .5s var(--ease-out);
+}
+.oyun-esc b { padding: 2px 5px; border: 1px solid rgba(255, 255, 255, .45); font-weight: 800; }
+.game-stage__viewport .oyun-esc.is-yeni { opacity: .7; }
+.game-stage__viewport .oyun-esc:hover, .game-stage__viewport .oyun-esc:focus-visible { opacity: .95; outline: none; }
+@media (pointer: coarse) { .game-stage__viewport:fullscreen .oyun-esc { padding: 10px 14px; font-size: 14px; } }
+/* Şahkart önizlemesi 1200×630: kutu resmin oranında, kenarları kırpılmaz */
+.sh__screen--sk { aspect-ratio: 1200 / 630; background: #e3e9f2; }
+.sh__screen--sk img { object-fit: contain; }

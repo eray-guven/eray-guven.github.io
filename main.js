@@ -941,6 +941,7 @@
       school: "İstanbul Topkapı Üniversitesi · Dijital Oyun Tasarımı",
       video: "sanal-hatira/fragman.mp4", poster: "sanal-hatira/kapak.webp",
       itch: "https://sanalhatira.itch.io/sanal-hatira",
+      yz: "Yapımında yapay zekâ kullanıldı. Oyun tasarımı kararları, yönlendirme ve seçimler ekibe ait.", // yapay zekâ kullanımı açıklaması (sekmede "YZ" rozeti de var)
     },
     "marti-kaptan": {
       title: "Martı Kaptan",
@@ -979,6 +980,9 @@
   }
 
   let curSlot = null;
+  // Sekmelerdeki yapay zekâ rozeti ("YZ" / "AI")
+  const yzRozet = () => $$("[data-yz]").forEach((r) => { r.textContent = T("YZ"); r.title = T("Yapay zekâ destekli"); });
+  yzRozet(); onLang(yzRozet);
   // HELLHOUND sekmesinin yazıları (dil değişince oyun yeniden yüklenmeden güncellenir)
   function hellhoundTexts() {
     stageTitle.textContent = "ACTIVE_BUILD // HELLHOUND (20 LEVELS)";
@@ -990,7 +994,39 @@
     set("[data-hh=itch]", "itch.io'da İncele ↗");
     const fr = $("#hellhoundFrame", viewport); if (fr) fr.title = T("HELLHOUND Oyunu");
   }
-  onLang(() => { if (!curSlot) return; if (curSlot === "hellhound") hellhoundTexts(); else loadGameSlot(curSlot); });
+  // Şahkart bilgisayarda ~830px yükseklik istiyor. Sahne ekrana sığacak kadar kısaltılır; oyun içeride tam boyunda
+  // kalıp orantılı küçültülür (içinde kaydırma gerekmez). Telefonda ve tam ekranda küçültme yok.
+  const SK_IC = 830;
+  function skBoyut() {
+    if (!viewport.classList.contains("is-uzun") || !matchMedia("(pointer: fine)").matches) {
+      viewport.style.removeProperty("--sk-h"); viewport.style.removeProperty("--sk-s"); return;
+    }
+    if (document.fullscreenElement) return;
+    const stage = viewport.closest(".game-stage") || viewport;
+    const vr = viewport.getBoundingClientRect();
+    const z = vr.height / (viewport.offsetHeight || 1) || 1; // sayfa küçültmesi (--page-zoom)
+    const top = $("#top"), tb = $("#timebar");
+    const ust = top ? top.getBoundingClientRect().height : 0, alt = tb ? tb.getBoundingClientRect().height : 0;
+    const ek = stage.getBoundingClientRect().height - vr.height; // sekmeler, başlık ve alt çubuk
+    const bos = innerHeight - ust - alt - ek - 24;
+    const h = Math.max(420, Math.min(SK_IC, bos / z));
+    viewport.style.setProperty("--sk-h", Math.round(h) + "px");
+    viewport.style.setProperty("--sk-s", (h / SK_IC).toFixed(4));
+  }
+  addEventListener("resize", () => { if (viewport) skBoyut(); }, { passive: true });
+
+  // Şahkart sekmesinin yazıları
+  function sahkartTexts() {
+    stageTitle.textContent = "ACTIVE_BUILD // ŞAHKART (" + (I18.lang === "en" ? "CARD CHESS" : "KARTLI SATRANÇ") + ")";
+    stageHint.textContent = T("KONTROLLER: Taşı tıkla ya da sürükle · Bilgisayara karşı ya da davet linkiyle arkadaşınla oyna · Tam ekran için sağdaki düğme");
+    const fr = $("#sahkartFrame", viewport); if (fr) fr.title = T("Şahkart Oyunu");
+  }
+  onLang(() => {
+    if (!curSlot) return;
+    if (curSlot === "hellhound") hellhoundTexts();
+    else if (curSlot === "sahkart" && $("#sahkartFrame", viewport)) sahkartTexts(); // oynanan oyun baştan yüklenmesin
+    else loadGameSlot(curSlot);
+  });
 
   function loadGameSlot(slot) {
     curSlot = slot;
@@ -1001,6 +1037,67 @@
       btn.classList.toggle("is-on", on);
       btn.setAttribute("aria-selected", String(on));
     });
+
+    // Şahkart: ayrı repoda yayınlanan kartlı satranç. Önce tanıtım (.sh vitrini), "Oyunu Başlat" ile sahnede iframe.
+    // (Bu repoda "sahkart" klasörü AÇMA: oyunun adresiyle çakışır. Oyun tam adresinden açılır.)
+    viewport.classList.remove("is-uzun");
+    if (slot === "sahkart") {
+      const SK = "https://eray-guven.github.io/sahkart/";
+      sahkartTexts();
+      viewport.innerHTML = `
+        <div class="sh">
+          <div class="sh__media">
+            <div class="sh__screen sh__screen--sk"><img src="${SK}onizleme.jpg" alt="${T("Şahkart oyunundan bir görüntü")}" loading="lazy"></div>
+          </div>
+          <div class="sh__info">
+            <span class="sh__kicker mono">${T("KARTLI SATRANÇ · TARAYICI VE ANDROID")}</span>
+            <h3 class="sh__title">Şahkart</h3>
+            <p class="sh__desc">${T("Kartlarla oynanan satranç. Taşını koru, ışınla ya da at gibi sıçrat. Klasik dışında Piyon savaşı, Piyon ordusu, Tepenin şahı, Üç şah ve Karışık türleri var. Bilgisayara karşı üç seviye.")}</p>
+            <p class="sh__yz"><b>${T("YZ")}</b>${T("Yapay zekâ ile üretildi. Oyun tasarımı, sanat yönü, referanslar ve tüm kararlar bana ait; kodu ve görselleri yönlendirmelerimle yapay zekâ üretti.")}</p>
+            <div class="sk-dugmeler">
+              <button type="button" class="btn btn--key btn--sm" id="sahkartBaslat">${T("Oyunu Başlat ▶")}</button>
+              <a class="btn btn--sel btn--sm" href="${SK}Sahkart.apk" download rel="noopener">${T("Android için İndir ↓")}</a>
+            </div>
+          </div>
+        </div>`;
+      $("#sahkartBaslat", viewport).addEventListener("click", () => {
+        viewport.classList.remove("is-showcase"); viewport.classList.add("is-uzun");
+        skBoyut();
+        // oyun farenin tam altında açılır: fare kıpırdamadan site bunu anlayamaz, imleç ortada donup kalıyordu → gizle
+        if (window.__imlec) window.__imlec.hide();
+        viewport.innerHTML = `<iframe id="sahkartFrame" src="${SK}" title="${T("Şahkart Oyunu")}" allow="autoplay; fullscreen; clipboard-write; web-share" allowfullscreen></iframe>`;
+        const fr = $("#sahkartFrame", viewport);
+        fr.addEventListener("load", () => {
+          try {
+            fr.contentWindow.focus();
+            // oyunun kendi kaydırma çubuğu sahnede görünmesin (kaydırma çalışmaya devam eder; aynı sitede olduğu için erişilebilir)
+            const d = fr.contentDocument, w = fr.contentWindow, s = d.createElement("style");
+            s.textContent = "html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}" +
+              "html.site-imlec,html.site-imlec *{cursor:none!important}";
+            d.head.appendChild(s);
+            // Sitenin hedef imleci oyunun içinde de çalışsın: oyundaki fare hareketi siteye aktarılır
+            // (iframe içindeki fareyi site kendiliğinden göremez). Tam ekranda sitenin imleci görünmediği için oyunun kendi imleci kalır.
+            const imlecSinif = () => d.documentElement.classList.toggle("site-imlec",
+              document.documentElement.classList.contains("has-cursor") && !document.fullscreenElement);
+            imlecSinif();
+            document.addEventListener("fxchange", imlecSinif);
+            document.addEventListener("fullscreenchange", imlecSinif);
+            const disari = (e) => {
+              const r = fr.getBoundingClientRect(), k = r.width / w.innerWidth;
+              return { clientX: r.left + e.clientX * k, clientY: r.top + e.clientY * k };
+            };
+            const SECILI = "a, button, [role='button'], [role='tab'], input, select, label, [draggable='true'], [data-kare], .kart";
+            d.addEventListener("pointermove", (e) => {
+              if (e.pointerType !== "mouse" || !fr.isConnected) return;
+              window.dispatchEvent(new PointerEvent("pointermove", { ...disari(e), pointerType: "mouse", bubbles: true }));
+            }, { passive: true });
+            d.addEventListener("pointerover", (e) => { if (window.__imlec) window.__imlec.hover(!!(e.target.closest && e.target.closest(SECILI))); });
+            d.addEventListener("pointerdown", () => window.__imlec && window.__imlec.down(true));
+            d.addEventListener("pointerup", () => window.__imlec && window.__imlec.down(false));
+          } catch (e) {}
+        });
+      });
+    }
 
     if (slot === "hellhound") {
       viewport.innerHTML = `
@@ -1035,7 +1132,7 @@
     // Yeni oyun eklemek için SHOWCASES'e bir kayıt ekle ve index.html'e aynı data-game ile sekme koy.
     // Boş bırakılan alanlar (award, quote, desc, role, team) ekranda hiç görünmez.
     const show = SHOWCASES[slot];
-    viewport.classList.toggle("is-showcase", !!show);
+    viewport.classList.toggle("is-showcase", !!show || slot === "sahkart");
     if (show) {
       stageTitle.textContent = `ACTIVE_BUILD // ${show.title.toLocaleUpperCase(I18.lang)} (ITCH.IO)`;
       stageHint.textContent = T("Fragman · Oyunu itch.io sayfasından indirip oynayabilirsin.");
@@ -1051,6 +1148,7 @@
             ${show.award ? `<span class="sh__award"><i aria-hidden="true">🏆</i>${T(show.award)}</span>` : ""}
             ${show.quote ? `<p class="sh__quote">“${T(show.quote)}”</p>` : ""}
             ${show.desc ? `<p class="sh__desc">${T(show.desc)}</p>` : ""}
+            ${show.yz ? `<p class="sh__yz"><b>${T("YZ")}</b>${T(show.yz)}</p>` : ""}
             ${show.role ? `<div class="sh__role"><span class="mono">${T("ROLÜM")}</span><b>${T(show.role)}</b></div>` : ""}
             ${meta.length ? `<dl class="sh__meta">${meta.map(([k, v]) => `<dt class="mono">${k}</dt><dd>${v}</dd>`).join("")}</dl>` : ""}
             <a class="btn btn--key btn--sm sh__cta" lang="en" href="${show.itch}" target="_blank" rel="noopener">${T("itch.io'da İncele ↗")}</a>
@@ -1163,7 +1261,38 @@
   $$("[data-game]").forEach((btn) => btn.addEventListener("click", () => loadGameSlot(btn.dataset.game)));
   $$("[data-select-game]").forEach((link) => link.addEventListener("click", () => loadGameSlot(link.dataset.selectGame)));
   if ($("#fullscreenGameBtn")) {
-    $("#fullscreenGameBtn").addEventListener("click", () => { if (viewport.requestFullscreen) viewport.requestFullscreen(); });
+    // Oyun tam ekrandayken sayfa küçültmesi (--page-zoom) kapatılır: yoksa oyunun içine iki kez binip oyunu küçültüyordu.
+    // Tam ekrandan çıkınca küçültme geri gelir ve sayfa aynı yere döner.
+    let tamOyunY = 0;
+    const tamOyunBitti = () => {
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fs) return;
+      if (!document.documentElement.classList.contains("tam-oyun")) return;
+      document.documentElement.classList.remove("tam-oyun");
+      const ip = $(".oyun-esc", viewport); if (ip) ip.remove();
+      scrollTo(0, tamOyunY);
+    };
+    document.addEventListener("fullscreenchange", tamOyunBitti);
+    document.addEventListener("webkitfullscreenchange", tamOyunBitti);
+    $("#fullscreenGameBtn").addEventListener("click", () => {
+      // Şahkart tanıtımı açıkken tam ekran: önce oyunu başlat, tanıtım değil oyun büyüsün
+      const skBtn = $("#sahkartBaslat", viewport); if (skBtn) skBtn.click();
+      tamOyunY = scrollY;
+      document.documentElement.classList.add("tam-oyun");
+      // tam ekrandan çıkış ipucu: sol üstte soluk "ESC" (dokunmatikte ✕); tıklayınca da çıkar
+      let ipucu = $(".oyun-esc", viewport);
+      if (!ipucu) {
+        ipucu = document.createElement("button"); ipucu.type = "button"; ipucu.className = "oyun-esc";
+        ipucu.addEventListener("click", () => { (document.exitFullscreen || document.webkitExitFullscreen).call(document); });
+        viewport.appendChild(ipucu);
+      }
+      ipucu.innerHTML = (matchMedia("(pointer: coarse)").matches ? "✕" : "<b>ESC</b>") + " <span></span>";
+      ipucu.querySelector("span").textContent = T("Tam ekrandan çık");
+      ipucu.classList.add("is-yeni"); setTimeout(() => ipucu.classList.remove("is-yeni"), 3000);
+      const el = viewport;
+      const p = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+      if (p && p.catch) p.catch(() => tamOyunBitti()); else if (!p && !el.webkitRequestFullscreen) tamOyunBitti();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -1819,8 +1948,18 @@
     });
     addEventListener("pointerdown", () => dot.classList.add("is-down"));
     addEventListener("pointerup", () => dot.classList.remove("is-down"));
+    // oyun iframe'i (Şahkart) içindeki fare için: üstüne gelme / basma durumunu dışarıdan ayarlama
+    window.__imlec = {
+      hover: (v) => dot.classList.toggle("is-hover", v), down: (v) => dot.classList.toggle("is-down", v),
+      hide: () => { dot.classList.add("is-hidden"); dot.classList.remove("is-hover", "is-down"); last = null; },
+    };
+    // Bir iframe'e tıklanınca (odak oyuna geçince) site fareyi göremez: imleç orada donmasın
+    addEventListener("blur", () => { if (document.activeElement && document.activeElement.tagName === "IFRAME") window.__imlec.hide(); });
     // Sayfadan (veya oyun iframe'ine) çıkınca gizle
     document.addEventListener("mouseout", (e) => { if (!e.relatedTarget) { dot.classList.add("is-hidden"); last = null; } });
+    // Fare bir iframe'e (oyun) girince site fareyi göremez: imleç kenarda donup kalmasın, gizlensin.
+    // Oyun aynı sitedeyse (Şahkart) içerideki hareket siteye aktarılır ve imleç yeniden görünür; değilse oyunun kendi imleci kalır.
+    document.addEventListener("pointerover", (e) => { if (e.target && e.target.tagName === "IFRAME") { dot.classList.add("is-hidden"); last = null; } });
 
     // Logodaki vantuz: krem dolgu, bordo dış hat, içte yarık gibi ince bir halka
     function sucker(g, age) {
